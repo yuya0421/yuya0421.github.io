@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!-- このファイルがホームページの本体です。ブラウザはまずこの index.html を読み込みます。 -->
+<html lang="ja">
+<head>
+  <!-- 文字コード。日本語が文字化けしないように必ず UTF-8 にします -->
+  <meta charset="UTF-8" />
+  <!-- スマホでも正しい大きさで表示するためのおまじない -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- ブラウザのタブに表示されるページのタイトル -->
+  <title>yuya0421 のホームページ</title>
+  <!-- 見た目（デザイン）を別ファイル style.css から読み込みます -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <!-- ページ上部のヘッダー部分 -->
+  <header class="hero">
+    <!-- ↓ アイコンの丸。中の文字は好きなイニシャルに変えてください -->
+    <div class="avatar">I</div>
+    <h1>yuya0421</h1>
+    <p class="tagline">Web学習中 / 個人サイトを育てています</p>
+  </header>
+
+  <!-- メインの本文 -->
+  <main>
+    <!-- 自己紹介セクション -->
+    <section class="card">
+      <h2>はじめまして</h2>
+      <p>
+        このサイトは、Web制作とGitHubの勉強のために作った個人ホームページです。
+        少しずつ機能を足しながら育てていく予定です。
+      </p>
+    </section>
+
+    <!-- できること・興味リスト -->
+    <section class="card">
+      <h2>興味のあること</h2>
+      <ul>
+        <li>Webサイト制作（HTML / CSS / JavaScript）</li>
+        <li>GitHub での管理・公開</li>
+        <li>将来的には自分の作ったものを販売すること</li>
+      </ul>
+    </section>
+
+    <!-- リンク集。SNSやGitHubのURLをあとで入れてください -->
+    <section class="card">
+      <h2>リンク</h2>
+      <ul class="links">
+        <li><a href="https://github.com/" target="_blank" rel="noopener">GitHub</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- ページ下部のフッター -->
+  <footer>
+    <p>&copy; 2026 yuya0421</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,98 @@
+/* =========================================================
+   style.css : ページの見た目（色・大きさ・余白）を決めるファイル
+   HTMLの class="..." と対応しています。数字や色を変えると
+   見た目がどう変わるか、実際に試しながら覚えるのがおすすめです。
+   ========================================================= */
+
+/* ページ全体の共通設定 */
+* {
+  margin: 0;            /* 余白をいったんリセット */
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+  line-height: 1.7;             /* 行間 */
+  color: #1f2937;              /* 文字の色（濃いグレー） */
+  background: #f5f7fa;         /* 背景色（薄いグレー） */
+}
+
+/* ---- ヘッダー（ページ上部の名前エリア）---- */
+.hero {
+  text-align: center;
+  padding: 60px 20px;
+  background: linear-gradient(135deg, #4f46e5, #06b6d4); /* 青系のグラデーション */
+  color: #ffffff;
+}
+
+/* 丸いアイコン */
+.avatar {
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 16px;
+  border-radius: 50%;          /* 正方形を丸にする */
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  font-weight: bold;
+}
+
+.hero h1 {
+  font-size: 32px;
+}
+
+.tagline {
+  margin-top: 8px;
+  opacity: 0.9;
+}
+
+/* ---- 本文エリア ---- */
+main {
+  max-width: 680px;            /* 横幅の上限。読みやすい幅に制限 */
+  margin: 0 auto;             /* 中央寄せ */
+  padding: 32px 20px;
+}
+
+/* 各セクションを白いカードにする */
+.card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); /* うっすら影 */
+}
+
+.card h2 {
+  font-size: 20px;
+  margin-bottom: 12px;
+  color: #4f46e5;
+}
+
+.card ul {
+  padding-left: 20px;
+}
+
+.card li {
+  margin-bottom: 6px;
+}
+
+/* リンクの見た目 */
+a {
+  color: #4f46e5;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* ---- フッター ---- */
+footer {
+  text-align: center;
+  padding: 24px;
+  color: #6b7280;
+  font-size: 14px;
+}
