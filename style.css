@@ -36,8 +36,31 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;                    /* 2つの目の間隔 */
   font-size: 40px;
   font-weight: bold;
+}
+
+/* 目（白目）。中に黒目(.pupil)を1つ持つ */
+.eye {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #ffffff;
+  position: relative;          /* 黒目を中央に絶対配置するための基準 */
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* 黒目。JSがtransformで位置をずらしてカーソルを追いかけさせる */
+.pupil {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #1f2937;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -6px 0 0 -6px;       /* 自分の幅・高さの半分だけ戻して中央基準にする */
 }
 
 .hero h1 {

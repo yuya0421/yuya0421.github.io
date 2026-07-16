@@ -1,0 +1,38 @@
+// script.js : マウスカーソルを目が追いかける演出
+// .eye（白目）の中にある .pupil（黒目）を、マウスの方向に合わせて動かします。
+
+// 黒目が白目からはみ出さないように動かせる最大距離（px）
+const MAX_PUPIL_OFFSET = 8;
+
+const eyes = document.querySelectorAll(".eye");
+
+// 黒目を指定した座標(clientX, clientY)の方向へ動かす
+function movePupils(clientX, clientY) {
+  eyes.forEach((eye) => {
+    const pupil = eye.querySelector(".pupil");
+    const rect = eye.getBoundingClientRect();
+
+    // 目の中心座標
+    const eyeCenterX = rect.left + rect.width / 2;
+    const eyeCenterY = rect.top + rect.height / 2;
+
+    // 目の中心からカーソルへの角度を求める
+    const dx = clientX - eyeCenterX;
+    const dy = clientY - eyeCenterY;
+    const angle = Math.atan2(dy, dx);
+
+    // 黒目の移動距離は最大値でクランプする（目からはみ出させないため）
+    const distance = Math.min(MAX_PUPIL_OFFSET, Math.hypot(dx, dy));
+    const offsetX = Math.cos(angle) * distance;
+    const offsetY = Math.sin(angle) * distance;
+
+    pupil.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+  });
+}
+
+window.addEventListener("mousemove", (event) => {
+  movePupils(event.clientX, event.clientY);
+});
+
+// ページ読み込み直後（マウスがまだ動いていない状態）は黒目を中央にしておく
+movePupils(window.innerWidth / 2, window.innerHeight / 2);

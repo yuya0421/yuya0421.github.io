@@ -15,8 +15,11 @@
 <body>
   <!-- ページ上部のヘッダー部分 -->
   <header class="hero">
-    <!-- ↓ アイコンの丸。中の文字は好きなイニシャルに変えてください -->
-    <div class="avatar">I</div>
+    <!-- ↓ アイコンの丸。マウスを動かすと中の黒目がカーソルを追いかけます -->
+    <div class="avatar">
+      <span class="eye"><span class="pupil"></span></span>
+      <span class="eye"><span class="pupil"></span></span>
+    </div>
     <h1>yuya0421</h1>
     <p class="tagline">Web学習中 / 個人サイトを育てています</p>
   </header>
@@ -55,5 +58,8 @@
   <footer>
     <p>&copy; 2026 yuya0421</p>
   </footer>
+
+  <!-- カーソルを追いかける目のアニメーション処理 -->
+  <script src="script.js"></script>
 </body>
 </html>
