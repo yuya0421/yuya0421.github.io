@@ -120,6 +120,10 @@ footer {
   font-size: 14px;
 }
 
+.visitor-badge {
+  margin-top: 8px;
+}
+
 /* ---- 行ったことのある国（世界地図） ---- */
 
 /* 地図カードだけ本文の680px幅より少し広く使う。
