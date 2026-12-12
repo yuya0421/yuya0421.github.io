@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>社労士ドリップクエスト</title>
+<meta name="claude:search" content="社会保険労務士試験の対策用クイズゲーム。○×問題と四択の穴埋め問題に答えながら、コーヒー産地の国をクリアしてコーヒー豆を集める。マップはブラジルから労働・労働保険・社会保険の3つの道に枝分かれし、最後にパナマで合流する。ピクセルアート風のレトロRPGのような見た目で、正解でコーヒーポイントが増え、ミスで減る。「わからない」も選べ、解答後にその問題についてClaudeに質問できるチャット欄があり、回答履歴から科目別の苦手を分析できる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e8d2b0,#1e120b);--panel:light-dark(#f7ead6,#33200f);--ink:light-dark(#2a170c,#f5e6cf);--sub:light-dark(#6b4a30,#c9a983);--edge:light-dark(#2a170c,#0b0604);--lock:light-dark(#cdb592,#2a1a0e);--acc:#ff5a36;--ok:#3fae5a;--ng:#e0413a;--gold:#f2b632;--px:"DotGothic16",system-ui,sans-serif;--num:"Press Start 2P",monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--px);overflow-x:clip;--grid:color-mix(in srgb,var(--edge) 7%,transparent);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:8px 8px}
+button{font:inherit;color:inherit;cursor:pointer}
+svg.px{image-rendering:pixelated;shape-rendering:crispEdges}
+.box{background:var(--panel);border:4px solid var(--edge);box-shadow:4px 4px 0 var(--edge)}
+.btn{display:block;width:100%;min-height:52px;padding:10px 14px;background:var(--panel);border:4px solid var(--edge);box-shadow:0 5px 0 var(--edge);font-size:18px;text-align:center;transition:transform .05s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge)}
+.btn:focus-visible,.node:focus-visible,.card:focus-visible{outline:3px dashed var(--acc);outline-offset:3px}
+.btn.hot{background:var(--acc);color:#fff}
+.btn:disabled{opacity:.45;pointer-events:none}
+.num{font-family:var(--num)}
+.hide{display:none!important}
+h2{font-weight:400;font-size:26px;line-height:1.1;margin:4px 0 14px}
+.back{background:none;border:0;color:var(--sub);font-size:15px;min-height:44px;padding:0;margin-bottom:4px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.menu{display:grid;gap:14px}
+.pop{animation:pop .35s steps(3)}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--edge);color:#f5e6cf;display:flex;align-items:center;gap:8px;padding:8px 14px}
+header b{font-weight:400;font-size:15px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:flex;align-items:center;gap:6px;background:#4a2c16;border:3px solid #000;padding:4px 8px;font-size:11px}
+.chip svg{width:14px;height:18px}
+.snd{width:44px;height:40px;display:grid;place-items:center;background:#4a2c16;border:3px solid #000;padding:0;color:#f5e6cf}
+.snd svg{width:22px;height:22px}
+.snd[aria-pressed=false]{background:#2a1a0e;color:#8a7260}
+.snd:focus-visible{outline:3px dashed var(--acc);outline-offset:2px}
+main{max-width:640px;margin:0 auto;padding:16px 14px 48px}
+</style>
+<header>
+  <b id="hdrRank">豆ひろい</b>
+  <span class="chip" title="集めた豆"><svg class="px" viewBox="0 0 8 10" id="hdrBean"></svg><span class="num" id="hdrBeans">0</span></span>
+  <span class="chip" title="コーヒーポイント"><span class="num" style="color:var(--gold)">CP</span><span class="num" id="hdrCp">0</span></span>
+  <button class="snd" id="sndBtn" aria-pressed="true" aria-label="効果音" title="効果音のオン／オフ"><svg class="px" viewBox="0 0 11 9" id="sndIco"></svg></button>
+</header>
+
+<main>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:center;padding:16px;margin-bottom:16px}
+.hero h1{font-weight:400;font-size:30px;line-height:1.1;margin:0 0 6px}
+.hero p{margin:0;color:var(--sub);font-size:15px}
+#cup{width:100%;max-width:190px;display:block;margin:auto}
+.steam rect{animation:steam 1.6s steps(4) infinite}
+.steam rect:nth-child(2n){animation-delay:.4s}
+@keyframes steam{0%{opacity:0}50%{opacity:1}100%{opacity:0;transform:translateY(-2px)}}
+.lv{margin-top:12px}
+.lv small{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);gap:8px}
+.bar{height:18px;background:var(--bg);border:3px solid var(--edge);position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,var(--gold) 0 8px,#d8941c 8px 10px)}
+.next{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;margin-bottom:12px}
+.next svg{width:64px;height:80px}
+.next small{display:block;color:var(--sub);font-size:13px}
+.next strong{font-weight:400;font-size:21px;display:block;line-height:1.2}
+.today{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:15px;margin-top:14px}
+.foot{font-size:13px;color:var(--sub);text-align:center;margin-top:18px}
+.foot button{background:none;border:0;text-decoration:underline;color:var(--sub);font-size:13px;min-height:44px}
+@media(max-width:420px){.hero{grid-template-columns:1fr;text-align:center}.hero h1{font-size:28px}}
+</style>
+<section id="vHome">
+  <div class="box hero">
+    <svg id="cup" class="px" viewBox="0 0 16 15" aria-label="湯気の立つコーヒーカップ"></svg>
+    <div>
+      <h1>社労士<br>ドリップクエスト</h1>
+      <p>コーヒー産地をめぐる合格への旅。国をクリアして、その土地の豆を集めよう。</p>
+      <div class="lv">
+        <small><span id="lvName">豆ひろい</span><span id="lvNext"></span></small>
+        <div class="bar"><i id="lvBar" style="width:0%"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="box next" id="nextBox">
+    <svg class="px" viewBox="0 0 8 10" id="nextBean"></svg>
+    <div><small id="nextLbl">次の目的地</small><strong id="nextName"></strong><small id="nextCond"></small></div>
+  </div>
+  <div class="menu">
+    <button class="btn hot" id="goNext">▶ ワールドマップへ</button>
+    <div class="row2"><button class="btn" id="goDex">豆図鑑 <span id="dexCnt" class="num" style="font-size:11px"></span></button><button class="btn" id="goFree">フリー練習</button></div>
+    <button class="btn" id="goStats">苦手ぶんせき</button>
+  </div>
+  <div class="box today"><span>本日の一杯ボーナス <b class="num" style="font-size:11px;font-weight:400">+20CP</b></span><span id="todayState">未獲得</span></div>
+  <p class="foot"><span id="syncState">この端末に保存中</span> ・ <span id="qCount"></span><br>
+  正解 +10CP（連続正解でボーナス）・ ミス −5CP ・ わからない ±0<br>
+  問題は学習用のオリジナルです。法改正は最新の公式資料で確認してください。<br>
+  右上のスピーカーで効果音のオン／オフを切り替えられます。<br><button id="resetBtn">記録をリセット</button><br><a href="../" style="color:var(--sub)">yuya0421 のホームページへ</a></p>
+</section>
+
+<style>
+.tree{--line:4px dotted var(--sub)}
+.hub{display:flex;justify-content:center}
+.hub .tn{max-width:230px}
+.fork{position:relative;height:30px}
+.fork::before{content:"";position:absolute;left:calc(100%/6);right:calc(100%/6);border-top:var(--line)}
+.fork::after{content:"";position:absolute;left:50%;margin-left:-2px;border-left:var(--line)}
+.fork.down::before{bottom:0}.fork.down::after{top:0;bottom:0}
+.fork.up::before{top:0}.fork.up::after{top:0;bottom:0}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.col{position:relative;display:flex;flex-direction:column;gap:14px}
+.col::before{content:"";position:absolute;left:50%;margin-left:-2px;top:0;bottom:0;border-left:4px dotted var(--rc)}
+.col>*{position:relative}
+.rh{background:var(--rc);color:#fff;text-align:center;font-size:13px;line-height:1.3;padding:5px 4px;border:3px solid var(--edge)}
+.rh small{display:block;font-size:11px;opacity:.9}
+.tn{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;padding:8px 4px;text-align:center;line-height:1.25;background:var(--panel);border:4px solid var(--edge);box-shadow:3px 3px 0 var(--edge)}
+.tn svg{width:34px;height:42px}
+.tn b{font-weight:400;font-size:14px}
+.tn small{font-size:12px;color:var(--sub)}
+.tn .st{font-family:var(--num);font-size:8px;margin-top:2px}
+.tn.done .st{color:var(--ok)}.tn.gold{border-color:var(--gold);box-shadow:3px 3px 0 var(--gold)}.tn.gold .st{color:#c48a10}
+.tn.open{border-color:var(--acc);box-shadow:3px 3px 0 var(--acc)}.tn.open .st{color:var(--acc);animation:blink 1s steps(2) infinite}
+.tn.lock{background:var(--lock);box-shadow:none}
+.tn.lock b{color:var(--sub)}
+.tn.goal{border-width:5px}
+@keyframes blink{50%{opacity:.2}}
+.maplg{font-size:13px;color:var(--sub);margin:-6px 0 14px}
+</style>
+<section id="vMap" class="hide">
+  <button class="back" data-go="home">◀ もどる</button>
+  <h2>ワールドマップ</h2>
+  <p class="maplg">ブラジルをクリアすると3つの道に分かれます。好きなジャンルから進めて、3つの道の終点をすべてクリアするとパナマへ。</p>
+  <div class="tree" id="tree"></div>
+</section>
+
+<style>
+.intro{padding:18px 16px;text-align:center}
+.intro svg{width:96px;height:120px;display:block;margin:0 auto 6px}
+.intro .cn{font-size:14px;color:var(--sub)}
+.intro h3{font-weight:400;font-size:28px;margin:0;line-height:1.2}
+.intro p{margin:10px 0 0;font-size:16px}
+.cond{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;text-align:left;margin:14px auto 0;max-width:340px;font-size:15px}
+.cond span:nth-child(odd){color:var(--sub)}
+</style>
+<section id="vStage" class="hide">
+  <button class="back" data-go="map">◀ マップへ</button>
+  <div class="box intro" id="stageBox"></div>
+  <div class="menu" style="margin-top:16px"><button class="btn hot" id="stageGo">▶ 抽出スタート</button></div>
+</section>
+
+<style>
+.seg{display:flex;gap:6px;margin:4px 0 2px}
+.seg button{flex:1;min-height:44px;border:3px solid var(--edge);background:var(--panel);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.lbl{font-size:14px;color:var(--sub);margin:0}
+.list{display:grid;gap:10px}
+.sbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
+.sbtn small{font-size:13px;color:var(--sub);white-space:nowrap}
+</style>
+<section id="vFree" class="hide">
+  <button class="back" data-go="home">◀ もどる</button>
+  <h2>フリー練習</h2>
+  <p class="lbl">出題形式</p>
+  <div class="seg" id="fmtSeg">
+    <button data-f="mix" aria-pressed="true">ミックス</button>
+    <button data-f="tf" aria-pressed="false">○×</button>
+    <button data-f="mc" aria-pressed="false">四択穴埋め</button>
+  </div>
+  <div class="menu" style="margin:14px 0 20px">
+    <div class="row2"><button class="btn hot" id="goRandom">ランダム10問</button><button class="btn" id="goWeak">苦手克服10問</button></div>
+  </div>
+  <p class="lbl" style="margin-bottom:8px">科目をえらぶ</p>
+  <div class="list" id="subjList"></div>
+</section>
+
+<style>
+.qtop{display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:10px;gap:8px}
+.qtop .tag{font-family:var(--px);font-size:14px;background:var(--ink);color:var(--panel);padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog{display:flex;gap:4px;margin-bottom:14px}
+.prog i{flex:1;height:10px;border:2px solid var(--edge);background:var(--panel)}
+.prog i.ok{background:var(--ok)}.prog i.ng{background:var(--ng)}.prog i.un{background:var(--sub)}.prog i.now{background:var(--gold)}
+.qcard{padding:18px 16px;font-size:19px;line-height:1.75;min-height:150px}
+.qcard .kind{display:block;font-size:13px;color:var(--sub);margin-bottom:6px}
+.blank{display:inline-block;min-width:4.5em;border-bottom:4px solid var(--acc);text-align:center;color:var(--acc);padding:0 4px}
+.ans{display:grid;gap:12px;margin-top:16px}
+.ans.tf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ans.tf .btn.big{font-size:42px;min-height:96px;line-height:1}
+.ans .btn.dk{grid-column:1/-1;border-style:dashed;font-size:16px;min-height:48px;color:var(--sub)}
+.ans .btn.right{background:var(--ok);color:#fff}
+.ans .btn.wrong{background:var(--ng);color:#fff}
+.ans .btn.picked{background:var(--sub);color:var(--panel)}
+.combo{text-align:center;font-family:var(--num);font-size:12px;color:var(--acc);height:18px;margin-top:10px}
+.fb{margin-top:16px;padding:14px 16px}
+.fb h3{font-weight:400;margin:0 0 6px;font-size:22px}
+.fb h3.ok{color:var(--ok)}.fb h3.ng{color:var(--ng)}.fb h3.un{color:var(--sub)}
+.fb p{margin:0 0 12px;font-size:16px}
+.gain{font-family:var(--num);font-size:11px;color:var(--gold);text-shadow:2px 2px 0 var(--edge)}
+.gain.minus{color:var(--ng)}
+.askbtn{display:block;width:100%;min-height:44px;margin-bottom:10px;background:none;border:3px dashed var(--edge);font-size:16px}
+.chat{border-top:3px solid var(--edge);margin:4px 0 12px;padding-top:10px}
+.chat .log{display:grid;gap:8px;margin-bottom:10px}
+.chat .m{padding:8px 10px;font-size:15px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;border:3px solid var(--edge)}
+.chat .m.u{background:var(--ink);color:var(--panel);justify-self:end;max-width:88%}
+.chat .m.a{background:var(--bg)}
+.chat .m.a::before{content:"☕ ";}
+.chat .m.err{border-style:dashed;color:var(--sub)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chips button{min-height:40px;padding:4px 10px;border:3px solid var(--edge);background:var(--panel);font-size:14px}
+.cin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.cin textarea{font:16px/1.5 var(--px);color:var(--ink);background:var(--bg);border:3px solid var(--edge);padding:8px;resize:vertical;min-height:48px}
+.cin textarea:focus-visible{outline:3px dashed var(--acc);outline-offset:2px}
+.cin .btn{width:auto;min-height:48px;font-size:16px;padding:6px 14px}
+.chat small{display:block;font-size:12px;color:var(--sub);margin-top:6px}
+.shake{animation:shake .3s steps(4)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+<section id="vQuiz" class="hide">
+  <div class="qtop"><span class="tag" id="qSubj">科目</span><span class="num" id="qNo">1/10</span><span class="num" id="qCp">+0CP</span></div>
+  <div class="prog" id="qProg"></div>
+  <div class="box qcard" id="qCard"></div>
+  <div class="ans" id="qAns"></div>
+  <div class="combo" id="qCombo"></div>
+  <div class="box fb hide" id="qFb"><h3 id="fbTitle"></h3><p id="fbText"></p>
+    <button class="askbtn hide" id="askBtn">💬 この問題について質問する</button>
+    <div class="chat hide" id="chat">
+      <div class="log" id="chatLog"></div>
+      <div class="chips" id="chips"><button>もっと詳しく</button><button>覚え方は？</button><button>似たひっかけは？</button><button>根拠の条文は？</button></div>
+      <form class="cin" id="chatForm"><textarea id="chatIn" rows="2" placeholder="例：例外はどんな場合？" aria-label="質問を入力"></textarea><button class="btn" id="chatSend" type="submit">送信</button></form>
+      <small>Claudeが答えます。法改正や細かい数字は公式資料でも確認してください。</small>
+    </div>
+    <button class="btn hot" id="nextBtn">つぎへ ▶</button></div>
+  <p class="foot"><button id="quitBtn">中断してもどる</button></p>
+</section>
+
+<style>
+.res{padding:20px 16px;text-align:center}
+.res .big{font-family:var(--num);font-size:34px;margin:8px 0}
+.res .msg{font-size:22px;margin:0;line-height:1.3}
+.res .earn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;text-align:left;max-width:320px;margin:14px auto 0;font-size:15px}
+.res .earn span:nth-child(2n){font-family:var(--num);font-size:11px;text-align:right;align-self:center}
+.res .earn .t{border-top:3px solid var(--edge);padding-top:4px}
+.get{margin-top:14px;background:var(--edge);color:#f5e6cf;padding:14px;border:4px solid var(--gold)}
+.get svg{width:84px;height:102px;padding:6px;background:#5a3820;border:3px solid #000;display:block;margin:0 auto 6px;animation:spin 1.2s steps(6) 1}
+@keyframes spin{0%{transform:scale(.2) rotate(-40deg)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.get b{font-weight:400;display:block;font-size:20px;color:var(--gold)}
+.get small{display:block;font-size:14px}
+.rankup{margin-top:12px;background:var(--gold);color:#2a170c;border:3px solid var(--edge);padding:8px;font-size:17px}
+.miss{margin-top:18px}
+.miss h3{font-weight:400;font-size:20px;margin:0 0 8px}
+.mi{padding:12px 14px;margin-bottom:10px;font-size:15px}
+.mi b{font-weight:400;display:block;font-size:13px}
+.mi p{margin:4px 0 0}
+.mi .ex{color:var(--sub)}
+</style>
+<section id="vRes" class="hide">
+  <div class="box res" id="resBox"></div>
+  <div class="menu" style="margin-top:16px">
+    <button class="btn hot" id="againBtn">もう一杯</button>
+    <button class="btn" id="retryMiss">ミス・わからないだけ復習</button>
+    <div class="row2"><button class="btn" id="resHome">ホーム</button><button class="btn" id="resStats">苦手ぶんせき</button></div>
+  </div>
+  <div class="miss" id="missList"></div>
+</section>
+
+<style>
+.dex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.card{padding:10px 6px;text-align:center;font-size:13px;line-height:1.3;background:var(--panel);border:4px solid var(--edge);box-shadow:3px 3px 0 var(--edge)}
+.card svg{width:40px;height:50px;display:block;margin:0 auto 4px}
+.card.g{border-color:var(--gold);box-shadow:3px 3px 0 var(--gold)}
+.card.no{background:var(--lock);color:var(--sub);box-shadow:none}
+.card small{display:block;color:var(--sub);font-size:12px}
+.dexsum{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;margin-bottom:14px;font-size:15px}
+.dexh{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin:18px 0 8px;padding:4px 10px;color:#fff;background:var(--rc,var(--ink));border:3px solid var(--edge)}
+.gl{font-size:13px;color:var(--sub);margin:10px 0 6px}
+.dexh span:last-child{font-family:var(--num);font-size:10px}
+@media(min-width:520px){.dex{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<section id="vDex" class="hide">
+  <button class="back" data-go="home">◀ もどる</button>
+  <h2>豆図鑑</h2>
+  <div class="box dexsum"><span>コンプリート率</span><span class="num" id="dexPct">0%</span></div>
+  <div class="bar" style="margin-bottom:6px"><i id="dexBar" style="width:0%"></i></div>
+  <p class="maplg" style="margin:8px 0 0">国をクリアするとその国の豆、全問正解でゴールド豆が手に入ります。</p>
+  <div id="dexBody"></div>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.tile{padding:10px 12px}
+.tile small{display:block;font-size:13px;color:var(--sub)}
+.tile span{font-family:var(--num);font-size:16px}
+.insight{padding:14px 16px;margin-bottom:16px;font-size:16px;border-color:var(--acc);box-shadow:4px 4px 0 var(--acc)}
+.insight p{margin:0 0 6px}.insight p:last-child{margin:0}
+.sec{padding:14px 16px;margin-bottom:16px}
+.sec h3{font-weight:400;font-size:20px;margin:0 0 4px}
+.sec .note{font-size:13px;color:var(--sub);margin:0 0 10px}
+.sr{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:15px;margin-bottom:8px}
+.sr .num{font-size:10px;text-align:right}
+.stk{display:flex;height:16px;border:3px solid var(--edge);background:var(--bg)}
+.stk i{display:block;height:100%}
+.sr em{font-style:normal;font-size:12px;color:var(--sub);grid-column:2/4;margin-top:-6px}
+.lg{display:flex;gap:14px;font-size:13px;color:var(--sub);margin-bottom:10px;flex-wrap:wrap}
+.lg i{display:inline-block;width:12px;height:12px;border:2px solid var(--edge);vertical-align:-1px;margin-right:4px}
+.days{display:flex;align-items:flex-end;gap:4px;height:90px;border-bottom:3px solid var(--edge)}
+.days div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.days i{display:block;background:var(--acc);border:2px solid var(--edge);border-bottom:0}
+.dlab{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:4px}
+.wq{padding:10px 0;border-top:2px dashed var(--sub);font-size:15px}
+.wq:first-of-type{border-top:0}
+.wq small{color:var(--ng);font-size:13px;display:block}
+.wq details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px;padding-top:4px}
+.empty{color:var(--sub);font-size:15px;margin:0}
+</style>
+<section id="vStats" class="hide">
+  <button class="back" data-go="home">◀ もどる</button>
+  <h2>苦手ぶんせき</h2>
+  <div class="tiles" id="stTiles"></div>
+  <div class="box insight" id="stInsight"></div>
+  <div class="box sec"><h3>科目別の内訳（正答率が低い順）</h3>
+    <p class="note">「ミス」はうろ覚え・ひっかけ、「わからない」は知識の抜け。対策が違います。</p>
+    <div class="lg"><span><i style="background:var(--ok)"></i>正解</span><span><i style="background:var(--ng)"></i>ミス</span><span><i style="background:var(--sub)"></i>わからない</span></div>
+    <div id="stSubj"></div></div>
+  <div class="box sec"><h3>形式別</h3><div id="stFmt" style="margin-top:10px"></div></div>
+  <div class="box sec"><h3>よく間違える問題</h3><div id="stWorst" style="margin-top:6px"></div></div>
+  <div class="box sec"><h3>直近14日の回答数</h3><div class="days" id="stDays" style="margin-top:10px"></div><div class="dlab"><span id="dFrom"></span><span>今日</span></div></div>
+  <button class="btn hot" id="stWeak">苦手克服モードで10問</button>
+</section>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:20px;z-index:20}
+.modal .box{max-width:360px;width:100%;padding:18px}
+.modal p{margin:0 0 14px}
+.modal svg{width:72px;height:90px;display:block;margin:0 auto 8px}
+</style>
+<div class="modal hide" id="modal"><div class="box"><div id="mPic"></div><p id="mText"></p><div class="row2" id="mBtns"><button class="btn" id="mNo">やめる</button><button class="btn hot" id="mYes">OK</button></div></div></div>
+
+</main>
+
+<script>
+{
+const SUBJ={kijun:"労働基準法",anei:"労働安全衛生法",rousai:"労災保険法",koyou:"雇用保険法",choshu:"労働保険徴収法",roichi:"労務管理その他の労働に関する一般常識",shaichi:"社会保険に関する一般常識",kenpo:"健康保険法",kokunen:"国民年金法",kounen:"厚生年金保険法"};
+const SHORT={kijun:"労基法",anei:"安衛法",rousai:"労災法",koyou:"雇用法",choshu:"徴収法",roichi:"労一",shaichi:"社一",kenpo:"健保法",kokunen:"国年法",kounen:"厚年法"};
+const Q=[
+{id:"kj1",s:"kijun",t:"tf",q:"使用者は、労働者に、休憩時間を除き1週間について40時間を超えて労働させてはならない。",a:true,e:"法定労働時間は1週40時間・1日8時間が原則です（32条）。なお特例措置対象事業場は週44時間。"},
+{id:"kj2",s:"kijun",t:"tf",q:"労働時間が6時間を超える場合は少なくとも45分、8時間を超える場合は少なくとも1時間の休憩を、労働時間の途中に与えなければならない。",a:true,e:"34条のとおり。「6時間ちょうど」なら休憩付与義務はありません。"},
+{id:"kj3",s:"kijun",t:"tf",q:"労働者を解雇しようとする場合、使用者は少なくとも20日前にその予告をしなければならない。",a:false,e:"解雇予告は少なくとも30日前（20条）。30日分以上の平均賃金（解雇予告手当）で代えることもできます。"},
+{id:"kj4",s:"kijun",t:"mc",q:"使用者は、雇入れの日から起算して＿継続勤務し全労働日の8割以上出勤した労働者に対して、10労働日の年次有給休暇を与えなければならない。",o:["3か月","6か月","1年","1年6か月"],a:1,e:"6か月継続勤務＋出勤率8割以上で10日（39条）。以後、継続勤務年数に応じて加算されます。"},
+{id:"kj5",s:"kijun",t:"mc",q:"平均賃金とは、算定すべき事由の発生した日以前＿間にその労働者に支払われた賃金の総額を、その期間の総日数で除した金額をいう。",o:["1か月","3か月","6か月","1年"],a:1,e:"12条。分母は「総日数」（暦日数）で、労働日数ではない点がひっかけポイント。"},
+{id:"kj6",s:"kijun",t:"tf",q:"1か月について60時間を超えて時間外労働をさせた場合、その超えた時間については5割以上の率で計算した割増賃金を支払わなければならない。",a:true,e:"37条1項ただし書。中小企業への猶予は2023年4月に終了し、現在は全企業に適用されます。"},
+{id:"kj7",s:"kijun",t:"mc",q:"使用者は、原則として満＿歳に満たない者を午後10時から午前5時までの間に使用してはならない。",o:["15","16","18","20"],a:2,e:"年少者（満18歳未満）の深夜業は原則禁止（61条）。交替制で使用する満16歳以上の男性などの例外があります。"},
+{id:"kj8",s:"kijun",t:"tf",q:"使用者は、労働契約の不履行について違約金を定め、又は損害賠償額を予定する契約をしてはならない。",a:true,e:"賠償予定の禁止（16条）。実際に生じた損害の賠償を請求すること自体は禁止されていません。"},
+{id:"an1",s:"anei",t:"tf",q:"常時50人以上の労働者を使用する事業場では、産業医を選任しなければならない。",a:true,e:"業種を問わず常時50人以上で選任義務。常時1,000人以上（一定の有害業務は500人以上）は専属が必要です。"},
+{id:"an2",s:"anei",t:"mc",q:"事業者は、常時使用する労働者に対し、＿以内ごとに1回、定期に、医師による健康診断を行わなければならない。",o:["6か月","1年","2年","3年"],a:1,e:"一般の定期健康診断は1年以内ごとに1回。深夜業などの特定業務従事者は6か月以内ごとに1回です。"},
+{id:"an3",s:"anei",t:"tf",q:"常時50人以上の労働者を使用する事業者は、心理的な負担の程度を把握するための検査（ストレスチェック）を1年以内ごとに1回実施しなければならない。",a:true,e:"現行は50人以上で義務、50人未満は努力義務。50人未満にも義務を広げる改正が成立しており、施行日は要確認です。"},
+{id:"an4",s:"anei",t:"mc",q:"衛生委員会は、業種を問わず＿以上の労働者を使用する事業場ごとに設けなければならない。",o:["常時10人","常時30人","常時50人","常時100人"],a:2,e:"衛生委員会は全業種で常時50人以上。安全委員会は業種により50人以上または100人以上です。"},
+{id:"an5",s:"anei",t:"tf",q:"安全衛生推進者は、常時10人以上50人未満の労働者を使用する一定の業種の事業場で選任しなければならない。",a:true,e:"安全管理者を選任すべき業種では安全衛生推進者、それ以外の業種では衛生推進者を選任します。"},
+{id:"an6",s:"anei",t:"tf",q:"総括安全衛生管理者は、業種にかかわらず常時50人以上の労働者を使用する事業場で選任しなければならない。",a:false,e:"総括安全衛生管理者は業種により常時100人以上・300人以上・1,000人以上と規模要件が異なります。"},
+{id:"rs1",s:"rousai",t:"tf",q:"業務災害による休業補償給付は、休業の第1日目から支給される。",a:false,e:"休業4日目から支給（待期3日）。待期期間の3日間は、使用者が労基法に基づき休業補償を行います。"},
+{id:"rs2",s:"rousai",t:"mc",q:"休業補償給付の額は、1日につき給付基礎日額の100分の＿に相当する額である。",o:["50","60","67","80"],a:1,e:"給付基礎日額の60%。これに休業特別支給金20%が上乗せされ、合計80%になります。"},
+{id:"rs3",s:"rousai",t:"tf",q:"通勤災害に関する保険給付は「休業給付」「療養給付」のように名称に「補償」の文字が付かない。",a:true,e:"通勤災害は事業主の補償責任がないため「補償」が付きません。複数業務要因災害は「複数事業労働者〜給付」です。"},
+{id:"rs4",s:"rousai",t:"tf",q:"労災保険は、原則として労働者を1人でも使用する事業に適用される。",a:true,e:"原則として強制適用。一部の農林水産業の個人経営事業は暫定任意適用事業です。"},
+{id:"rs5",s:"rousai",t:"mc",q:"療養補償給付は、原則として＿として行われ、それが困難な場合などに療養の費用が支給される。",o:["療養の給付","傷病手当金","一時金","年金"],a:0,e:"原則は現物給付である「療養の給付」。指定医療機関以外で受診した場合などは療養の費用の支給となります。"},
+{id:"rs6",s:"rousai",t:"mc",q:"障害補償給付は、障害等級第1級から第＿級までに該当する場合は年金として支給される。",o:["3","5","7","10"],a:2,e:"第1〜7級は障害補償年金、第8〜14級は障害補償一時金です。"},
+{id:"ky1",s:"koyou",t:"mc",q:"基本手当の受給資格は、原則として離職の日以前＿に、被保険者期間が通算して12か月以上あることが必要である。",o:["1年","2年","3年","4年"],a:1,e:"原則は離職前2年間に12か月以上。倒産・解雇等の特定受給資格者などは離職前1年間に6か月以上でもOK。"},
+{id:"ky2",s:"koyou",t:"tf",q:"基本手当は、受給資格者が求職の申込みをした日以後、失業している日が通算して7日に満たない間は支給されない。",a:true,e:"待期は通算7日間。離職理由にかかわらずすべての受給資格者に適用されます。"},
+{id:"ky3",s:"koyou",t:"mc",q:"基本手当の受給期間は、原則として離職の日の翌日から起算して＿である。",o:["6か月","1年","1年6か月","2年"],a:1,e:"原則1年。妊娠・出産・育児等で30日以上働けない場合は、申出により最長4年まで延長できます。"},
+{id:"ky4",s:"koyou",t:"tf",q:"高年齢被保険者とは、65歳以上の被保険者（短期雇用特例被保険者及び日雇労働被保険者を除く）をいう。",a:true,e:"37条の2。高年齢被保険者が失業した場合は高年齢求職者給付金（一時金）が支給されます。"},
+{id:"ky5",s:"koyou",t:"tf",q:"雇用保険は、原則として1週間の所定労働時間が20時間以上で、同一の事業主に継続して31日以上雇用されることが見込まれる者に適用される。",a:true,e:"現行の適用基準です。週10時間以上へ拡大する改正が成立しており、2028年10月施行予定です。"},
+{id:"ky6",s:"koyou",t:"tf",q:"基本手当の所定給付日数は、離職理由にかかわらず被保険者期間に応じて一律に定められている。",a:false,e:"所定給付日数は、離職理由（特定受給資格者等か否か）・年齢・算定基礎期間・就職困難者かどうかで異なります。"},
+{id:"ch1",s:"choshu",t:"tf",q:"継続事業の概算保険料の申告・納付（年度更新）は、原則として6月1日から7月10日までに行う。",a:true,e:"保険年度の6月1日から40日以内（＝7月10日まで）に、確定保険料と概算保険料をまとめて申告します。"},
+{id:"ch2",s:"choshu",t:"tf",q:"労災保険に係る保険料は、事業主と労働者が折半して負担する。",a:false,e:"労災保険料は全額事業主負担。労働者負担があるのは雇用保険料（一部）です。"},
+{id:"ch3",s:"choshu",t:"mc",q:"労災保険率は、＿の種類ごとに、過去の災害率等を考慮して厚生労働大臣が定める。",o:["事業","労働者の年齢","賃金額","都道府県"],a:0,e:"事業の種類ごとに定められます。一定規模以上の事業にはメリット制による増減があります。"},
+{id:"ch4",s:"choshu",t:"mc",q:"継続事業で概算保険料の額が40万円（労災・雇用の一方のみ成立なら20万円）以上の場合などには、申請により＿回に分けて納付（延納）できる。",o:["2","3","4","6"],a:1,e:"継続事業の延納は3期（4/1〜7/31、8/1〜11/30、12/1〜3/31）。労働保険事務組合に委託している場合も可。"},
+{id:"ch5",s:"choshu",t:"mc",q:"労働保険の保険年度は、毎年＿から翌年3月31日までである。",o:["1月1日","4月1日","6月1日","10月1日"],a:1,e:"保険年度は4月1日〜翌年3月31日。年度更新の手続期間（6/1〜7/10）と混同しないように。"},
+{id:"ch6",s:"choshu",t:"tf",q:"雇用保険料は、被保険者負担分のほうが事業主負担分よりも多い。",a:false,e:"事業主負担のほうが多い。雇用保険二事業（雇用安定・能力開発事業）の分は事業主だけが負担するためです。"},
+{id:"ch7",s:"choshu",t:"tf",q:"一般保険料の額は、事業主が労働者に支払う賃金の総額に一般保険料率を乗じて得た額である。",a:true,e:"一般保険料＝賃金総額×一般保険料率（労災保険率＋雇用保険率）。"},
+{id:"ro1",s:"roichi",t:"tf",q:"最低賃金法において、最低賃金額は時間によって定めるものとされている。",a:true,e:"最低賃金法3条。かつての日額・時間額併記は廃止され、時間額のみとなっています。"},
+{id:"ro2",s:"roichi",t:"mc",q:"育児・介護休業法による育児休業は、原則として子が＿に達するまでの間、取得することができる。",o:["1歳","1歳6か月","2歳","3歳"],a:0,e:"原則1歳まで。保育所に入れない等の事情があれば1歳6か月、さらに2歳まで延長できます。"},
+{id:"ro3",s:"roichi",t:"tf",q:"同一の使用者との有期労働契約が通算5年を超えて更新された場合、労働者の申込みにより期間の定めのない労働契約に転換される。",a:true,e:"労働契約法18条の無期転換ルール。使用者は申込みを承諾したものとみなされます。"},
+{id:"ro4",s:"roichi",t:"mc",q:"障害者雇用促進法に基づく民間企業の法定雇用率は、2026年7月以降＿である。",o:["2.3%","2.5%","2.7%","3.0%"],a:2,e:"2024年4月に2.5%、2026年7月に2.7%へ段階的に引上げ。対象事業主は従業員37.5人以上になりました。"},
+{id:"ro5",s:"roichi",t:"tf",q:"使用者が、労働者が労働組合の正当な行為をしたことを理由に不利益な取扱いをすることは、不当労働行為に該当する。",a:true,e:"労働組合法7条1号（不利益取扱い）。救済は労働委員会に申し立てます。"},
+{id:"ro6",s:"roichi",t:"tf",q:"労働施策総合推進法により、事業主には職場のパワーハラスメントを防止するための雇用管理上の措置を講じる義務がある。",a:true,e:"大企業は2020年6月、中小企業は2022年4月から義務化。相談体制の整備などが求められます。"},
+{id:"sh1",s:"shaichi",t:"tf",q:"介護保険の第2号被保険者は、市町村の区域内に住所を有する40歳以上65歳未満の医療保険加入者である。",a:true,e:"第2号は40〜64歳の医療保険加入者。保険給付は特定疾病が原因の要介護状態等に限られます。"},
+{id:"sh2",s:"shaichi",t:"mc",q:"後期高齢者医療制度の被保険者は、原則として＿歳以上の者である。",o:["65","70","75","80"],a:2,e:"75歳以上。65〜74歳で一定の障害があり広域連合の認定を受けた者も対象です。"},
+{id:"sh3",s:"shaichi",t:"tf",q:"国民健康保険の保険者は、都道府県及び市町村（特別区を含む）並びに国民健康保険組合である。",a:true,e:"2018年度から都道府県も市町村とともに保険者となり、財政運営の責任主体になっています。"},
+{id:"sh4",s:"shaichi",t:"mc",q:"介護保険の第1号被保険者は、市町村の区域内に住所を有する＿歳以上の者である。",o:["60","65","70","75"],a:1,e:"第1号は65歳以上。原因を問わず要介護・要支援状態になれば給付を受けられます。"},
+{id:"sh5",s:"shaichi",t:"tf",q:"介護保険の保険者は、市町村及び特別区である。",a:true,e:"介護保険の保険者は市町村（特別区を含む）。国・都道府県は財政面などで支える立場です。"},
+{id:"sh6",s:"shaichi",t:"mc",q:"児童手当は、2024年10月分から、＿の児童が支給対象となった。",o:["中学校修了前まで","高校生年代まで","20歳未満","22歳到達年度末まで"],a:1,e:"18歳到達後最初の3月31日まで（高校生年代）に拡大され、所得制限も撤廃されました。"},
+{id:"kp1",s:"kenpo",t:"tf",q:"傷病手当金は、労務に服することができなくなった日から起算して3日を経過した日から支給される。",a:true,e:"連続3日の待期を経て4日目から支給。待期は有給休暇や公休日でも完成します。"},
+{id:"kp2",s:"kenpo",t:"mc",q:"傷病手当金の支給期間は、同一の疾病等に関して、支給を始めた日から通算して＿間である。",o:["1年","1年6か月","2年","3年"],a:1,e:"2022年1月から「通算」1年6か月に改正。途中で就労した期間は延長されます。"},
+{id:"kp3",s:"kenpo",t:"mc",q:"出産手当金は、出産の日以前＿日（多胎妊娠は98日）から出産の日後56日までの間で、労務に服さなかった期間に支給される。",o:["30","42","56","60"],a:1,e:"産前42日（多胎98日）・産後56日。額は1日につき標準報酬日額相当額の3分の2です。"},
+{id:"kp4",s:"kenpo",t:"tf",q:"任意継続被保険者となることができる期間は、最長3年間である。",a:false,e:"任意継続被保険者の期間は最長2年。資格喪失日から20日以内に申出が必要です。"},
+{id:"kp5",s:"kenpo",t:"tf",q:"標準報酬月額の定時決定は、原則として毎年4月・5月・6月に受けた報酬をもとに行われる。",a:true,e:"4〜6月の報酬の平均で決定し、その年の9月から翌年8月まで適用されます。"},
+{id:"kp6",s:"kenpo",t:"mc",q:"被保険者が業務外の事由で死亡したとき、埋葬を行う者（生計維持されていた者）に支給される埋葬料の額は＿である。",o:["3万円","5万円","7万円","10万円"],a:1,e:"埋葬料は5万円。該当者がいない場合は、実際に埋葬を行った者に5万円の範囲内で埋葬費が支給されます。"},
+{id:"kn1",s:"kokunen",t:"mc",q:"国民年金の第1号被保険者は、日本国内に住所を有する＿歳以上60歳未満の者で、第2号・第3号被保険者のいずれにも該当しないものである。",o:["18","20","22","25"],a:1,e:"20歳以上60歳未満の国内居住者。自営業者・学生・無職の人などが該当します。"},
+{id:"kn2",s:"kokunen",t:"tf",q:"老齢基礎年金の受給資格期間は、保険料納付済期間・保険料免除期間・合算対象期間を合算して10年以上である。",a:true,e:"2017年8月から25年→10年に短縮されました。"},
+{id:"kn3",s:"kokunen",t:"tf",q:"昭和27年4月2日以降生まれの者は、老齢基礎年金の支給繰下げを最大75歳まで行うことができる。",a:true,e:"繰下げ上限は75歳。1か月あたり0.7%増額で、75歳まで繰り下げると84%増になります。"},
+{id:"kn4",s:"kokunen",t:"mc",q:"昭和37年4月2日以降生まれの者が老齢基礎年金を繰り上げた場合、繰上げ1か月あたり＿%減額される。",o:["0.4","0.5","0.7","1.0"],a:0,e:"0.4%減額（最大60か月で24%減）。昭和37年4月1日以前生まれは0.5%。"},
+{id:"kn5",s:"kokunen",t:"tf",q:"第3号被保険者は、第2号被保険者の被扶養配偶者であって、原則として国内に住所を有する20歳以上60歳未満の者である。",a:true,e:"2020年4月から国内居住要件が追加されました（留学など例外あり）。"},
+{id:"kn6",s:"kokunen",t:"mc",q:"第1号被保険者の産前産後期間の保険料免除は、出産予定日の属する月の前月から＿か月間（多胎妊娠は6か月間）である。",o:["2","3","4","6"],a:2,e:"単胎は4か月、多胎は出産予定月の3か月前から6か月間。免除期間は保険料納付済期間として扱われます。"},
+{id:"kg1",s:"kounen",t:"tf",q:"厚生年金保険の被保険者は、原則として70歳に達したときに資格を喪失する。",a:true,e:"70歳到達で喪失。受給資格期間を満たしていない人は高齢任意加入被保険者になれます。"},
+{id:"kg2",s:"kounen",t:"mc",q:"厚生年金保険の一般の被保険者の保険料率は、＿で固定されている。",o:["1000分の163.00","1000分の173.00","1000分の183.00","1000分の193.00"],a:2,e:"2017年9月以降18.3%で固定。事業主と被保険者が半分ずつ負担します。"},
+{id:"kg3",s:"kounen",t:"tf",q:"障害厚生年金は、障害等級1級・2級・3級のいずれかに該当する場合に支給される。",a:true,e:"障害基礎年金は1・2級のみ。厚生年金には3級と一時金の障害手当金があります。"},
+{id:"kg4",s:"kounen",t:"mc",q:"遺族厚生年金の額は、原則として死亡した者の老齢厚生年金の報酬比例部分の額の＿に相当する額である。",o:["2分の1","3分の2","4分の3","5分の4"],a:2,e:"4分の3。短期要件では被保険者期間が300月未満なら300月とみなして計算します。"},
+{id:"kg5",s:"kounen",t:"tf",q:"厚生年金保険の保険料は、事業主が全額を負担する。",a:false,e:"厚生年金保険料は事業主と被保険者が折半（労使折半）で負担します。"},
+{id:"kg6",s:"kounen",t:"mc",q:"老齢厚生年金の支給を繰り下げた場合、繰下げ1か月あたり＿%増額される。",o:["0.4","0.5","0.7","1.0"],a:2,e:"0.7%増額（老齢基礎年金と同じ）。最大120か月（75歳）で84%増です。"},
+{id:"kj9",s:"kijun",t:"tf",q:"労働基準法で定める基準に達しない労働条件を定める労働契約は、その部分について無効となり、無効となった部分は同法で定める基準による。",a:true,e:"13条。契約全体が無効になるのではなく、基準に達しない部分だけが無効になり、法の基準に置き換わります。"},
+{id:"kj10",s:"kijun",t:"mc",q:"使用者は、労働者の国籍、信条又は社会的身分を理由として、賃金、労働時間その他の労働条件について、＿的取扱をしてはならない。",o:["差別","不利益","優遇","不当"],a:0,e:"均等待遇（3条）。理由は国籍・信条・社会的身分の3つで、「性別」は含まれない点に注意。"},
+{id:"kj11",s:"kijun",t:"tf",q:"労働基準法4条は、女性であることを理由として、賃金のほか労働時間や昇進についても差別的取扱いを禁止している。",a:false,e:"4条（男女同一賃金の原則）が禁止するのは賃金の差別だけ。昇進などの差別は男女雇用機会均等法で規制されます。"},
+{id:"kj12",s:"kijun",t:"mc",q:"賃金は、通貨で、直接労働者に、その全額を、毎月＿回以上、一定の期日を定めて支払わなければならない。",o:["1","2","3","4"],a:0,e:"賃金支払の5原則（24条）。臨時の賃金や賞与は毎月払・一定期日払の例外です。"},
+{id:"kj13",s:"kijun",t:"tf",q:"使用者の責に帰すべき事由による休業の場合、使用者は休業期間中、平均賃金の100分の60以上の休業手当を支払わなければならない。",a:true,e:"休業手当（26条）。民法上の全額請求権とは別に、労基法で最低60%を保障しています。"},
+{id:"kj14",s:"kijun",t:"mc",q:"使用者は、労働者に対して、毎週少なくとも＿回の休日を与えなければならない（4週間を通じ4日以上の休日を与える場合を除く）。",o:["1","2","3","4"],a:0,e:"週1回の休日が原則（35条）。例外として4週4日の変形休日制が認められています。"},
+{id:"kj15",s:"kijun",t:"tf",q:"産後8週間を経過しない女性は就業させてはならないが、産後6週間を経過した女性が請求し、医師が支障がないと認めた業務に就かせることは差し支えない。",a:true,e:"65条2項。産後6週間は本人が希望しても就業させられない「強制休業」です。"},
+{id:"kj16",s:"kijun",t:"mc",q:"常時＿人以上の労働者を使用する使用者は、就業規則を作成し、行政官庁に届け出なければならない。",o:["5","10","30","50"],a:1,e:"89条。作成・変更の際は、過半数労働組合（なければ過半数代表者）の意見を聴く必要があります。"},
+{id:"kj17",s:"kijun",t:"tf",q:"年次有給休暇が10日以上付与される労働者に対しては、そのうち5日について、使用者が時季を定めて与えなければならない（労働者が自ら取得した日数等は除く）。",a:true,e:"2019年4月施行の年5日の時季指定義務（39条7項）。違反には罰則があります。"},
+{id:"an7",s:"anei",t:"tf",q:"常時10人以上50人未満の労働者を使用する事業場には、産業医の選任義務がある。",a:false,e:"産業医の選任義務は常時50人以上。50人未満は医師等に健康管理を行わせる努力義務です。"},
+{id:"an8",s:"anei",t:"mc",q:"安全委員会・衛生委員会は、毎月＿回以上開催するようにしなければならない。",o:["1","2","3","4"],a:0,e:"毎月1回以上開催し、議事の概要を労働者に周知、重要な記録は3年間保存します。"},
+{id:"an9",s:"anei",t:"tf",q:"事業者は、常時使用する労働者を雇い入れるときは、医師による健康診断を行わなければならない。",a:true,e:"雇入時の健康診断（安衛則43条）。3か月以内に受けた健診結果を提出した場合は、その項目を省略できます。"},
+{id:"an10",s:"anei",t:"mc",q:"週40時間を超える労働が1か月当たり＿時間を超え、疲労の蓄積が認められる労働者から申出があった場合、事業者は医師による面接指導を行わなければならない。",o:["45","60","80","100"],a:2,e:"2019年改正で100時間から80時間に引き下げられました。研究開発業務従事者などには別の基準があります。"},
+{id:"an11",s:"anei",t:"tf",q:"ストレスチェックの結果は、検査を受けた労働者の同意を得ないで事業者に提供してはならない。",a:true,e:"結果は医師等から本人に直接通知されます。事業者が知るには本人の同意が必要です。"},
+{id:"an12",s:"anei",t:"mc",q:"事業者は、労働者を雇い入れたときは、その従事する業務に関する＿のための教育を行わなければならない。",o:["安全又は衛生","技能向上","法令遵守","品質管理"],a:0,e:"雇入れ時教育（59条）。作業内容を変更したときも同じく必要です。"},
+{id:"an13",s:"anei",t:"tf",q:"衛生管理者の選任義務は、業種を問わず常時50人以上の労働者を使用する事業場に課される。",a:true,e:"衛生管理者は全業種で50人以上。ただし業種により必要な免許の種類（第一種・第二種など）が異なります。"},
+{id:"an14",s:"anei",t:"mc",q:"常時＿人を超える労働者を使用する事業場では、衛生管理者のうち少なくとも1人を専任の衛生管理者としなければならない。",o:["300","500","1,000","2,000"],a:2,e:"1,000人超で専任が必要。500人超で一定の有害業務に30人以上従事させる場合も専任が必要です。"},
+{id:"an15",s:"anei",t:"tf",q:"労働安全衛生法でいう「事業者」とは、事業を行う者で、労働者を使用するものをいう。",a:true,e:"2条3号。労基法の「使用者」と違い、事業の経営主体そのもの（法人なら法人）を指します。"},
+{id:"rs7",s:"rousai",t:"tf",q:"労災保険の保険給付に関する事務は、原則として所轄労働基準監督署長が行う。",a:true,e:"保険給付の事務は所轄の労働基準監督署長、保険料の徴収などは都道府県労働局長などが担当します。"},
+{id:"rs8",s:"rousai",t:"mc",q:"休業特別支給金の額は、1日につき給付基礎日額の100分の＿に相当する額である。",o:["10","20","30","40"],a:1,e:"休業特別支給金は20%。休業補償給付60%と合わせて80%になります。"},
+{id:"rs9",s:"rousai",t:"tf",q:"通勤の途中、日用品の購入など日常生活上必要な行為のために合理的な経路を逸脱した場合、逸脱の間だけでなく、合理的な経路に復した後も通勤とは認められない。",a:false,e:"日常生活上必要な行為をやむを得ない理由で最小限度行う場合は、経路に戻った後は再び通勤になります（7条3項ただし書）。"},
+{id:"rs10",s:"rousai",t:"mc",q:"傷病補償年金は、療養の開始後＿を経過した日以後において、傷病が治っておらず傷病等級に該当する場合に支給される。",o:["6か月","1年","1年6か月","3年"],a:2,e:"1年6か月経過後に傷病等級（第1〜3級）に該当すると、休業補償給付に代えて支給されます。"},
+{id:"rs11",s:"rousai",t:"tf",q:"遺族補償年金の受給資格者のうち、妻については年齢や障害の要件は問われない。",a:true,e:"妻だけは年齢・障害要件なし。夫・父母・祖父母は55歳以上などの要件があります。"},
+{id:"rs12",s:"rousai",t:"mc",q:"葬祭料の額は、315,000円に給付基礎日額の30日分を加えた額だが、その額が給付基礎日額の＿日分に満たない場合はその日数分となる。",o:["30","45","60","90"],a:2,e:"31万5千円＋30日分、または60日分のいずれか高いほうです。"},
+{id:"rs13",s:"rousai",t:"tf",q:"特別加入制度により、中小事業主や一人親方なども労災保険に加入することができる。",a:true,e:"労働者以外でも、業務の実態から保護が必要な人は申請により特別加入できます。"},
+{id:"rs14",s:"rousai",t:"mc",q:"障害補償一時金が支給されるのは、障害等級第8級から第＿級までである。",o:["10","12","13","14"],a:3,e:"第1〜7級は年金、第8〜14級は一時金。障害等級は全部で14級あります。"},
+{id:"rs15",s:"rousai",t:"tf",q:"労働者が故意に負傷を生じさせたときは、政府は保険給付を行わない。",a:true,e:"故意は全部不支給（12条の2の2第1項）。故意の犯罪行為や重大な過失は「全部又は一部を行わないことができる」です。"},
+{id:"ky7",s:"koyou",t:"mc",q:"基本手当の日額は、原則として賃金日額に100分の＿から100分の80までの範囲の率を乗じて得た額である（60歳以上65歳未満は100分の45から）。",o:["40","45","50","60"],a:2,e:"賃金日額が低い人ほど高い率（最大80%）になる仕組みです。"},
+{id:"ky8",s:"koyou",t:"tf",q:"賃金日額は、原則として被保険者期間として計算された最後の6か月間に支払われた賃金（賞与等を除く）の総額を180で除して得た額である。",a:true,e:"最後の6か月の賃金÷180。臨時の賃金や3か月を超える期間ごとの賃金（賞与）は除きます。"},
+{id:"ky9",s:"koyou",t:"tf",q:"受給資格者は、原則として4週間に1回、公共職業安定所に出頭して失業の認定を受けなければならない。",a:true,e:"失業の認定日は4週間に1回。認定を受けた日数分の基本手当が支給されます。"},
+{id:"ky10",s:"koyou",t:"mc",q:"高年齢求職者給付金の額は、算定基礎期間が1年以上の場合、基本手当日額の＿日分である。",o:["30","50","90","150"],a:1,e:"1年以上は50日分、1年未満は30日分。一時金として支給されます。"},
+{id:"ky11",s:"koyou",t:"tf",q:"育児休業給付金は、休業開始から180日目までは、休業開始時賃金日額×支給日数の100分の67に相当する額が支給される。",a:true,e:"181日目以降は50%。2025年4月からは一定の場合に出生後休業支援給付金が上乗せされます。"},
+{id:"ky12",s:"koyou",t:"mc",q:"自己都合退職などの一般の受給資格者（就職困難者を除く）の所定給付日数は、算定基礎期間が20年以上の場合＿日である。",o:["90","120","150","180"],a:2,e:"一般の離職者は10年未満90日・10年以上20年未満120日・20年以上150日。年齢は関係ありません。"},
+{id:"ky13",s:"koyou",t:"tf",q:"求職の申込み後に疾病や負傷のため引き続き15日以上職業に就くことができない受給資格者には、基本手当に代えて傷病手当が支給される。",a:true,e:"37条。14日以内なら証明書により失業の認定を受け、基本手当が支給されます。"},
+{id:"ky14",s:"koyou",t:"mc",q:"日雇労働者とは、日々雇用される者又は＿以内の期間を定めて雇用される者をいう。",o:["7日","30日","2か月","4か月"],a:1,e:"日々雇用または30日以内の期間雇用。一定の要件を満たすと日雇労働被保険者になります。"},
+{id:"ky15",s:"koyou",t:"tf",q:"雇用保険の保険者は都道府県である。",a:false,e:"雇用保険は政府が管掌します（2条）。事務の一部は都道府県知事が行います。"},
+{id:"ch8",s:"choshu",t:"tf",q:"事業が開始され保険関係が成立したときは、成立した日から10日以内に保険関係成立届を提出しなければならない。",a:true,e:"成立届は10日以内、概算保険料の申告・納付は50日以内です。セットで覚えましょう。"},
+{id:"ch9",s:"choshu",t:"mc",q:"継続事業で保険関係が成立した場合、概算保険料は保険関係が成立した日から＿日以内に申告・納付しなければならない。",o:["10","20","40","50"],a:3,e:"成立時は50日以内。年度更新の場合は6月1日から40日以内です。"},
+{id:"ch10",s:"choshu",t:"tf",q:"確定保険料の額が、既に納付した概算保険料の額を超える場合、事業主はその不足額を納付しなければならない。",a:true,e:"不足は納付、超過は還付請求または次の保険料などへの充当になります。"},
+{id:"ch11",s:"choshu",t:"mc",q:"督促を受けた労働保険料を指定期限までに納付しない場合に徴収される延滞金の割合は、原則として年＿%である（軽減措置あり）。",o:["7.3","10.0","14.6","18.25"],a:2,e:"原則年14.6%。実際には特例により軽減された割合が適用される期間があります。"},
+{id:"ch12",s:"choshu",t:"tf",q:"メリット制は、一定規模以上の事業について、収支率に応じて労災保険率を一定の範囲内で引き上げ又は引き下げる制度である。",a:true,e:"災害が少ない事業は保険率が下がり、多い事業は上がる仕組みです。"},
+{id:"ch13",s:"choshu",t:"mc",q:"継続事業のメリット制では、労災保険率（非業務災害率を除く部分）を原則として最大＿%の範囲で増減させる。",o:["20","30","40","50"],a:2,e:"原則±40%。一括有期事業も±40%、特例メリット制では±45%です。"},
+{id:"ch14",s:"choshu",t:"tf",q:"労働保険事務組合は、事業主の委託を受けて、労働保険料の納付などの労働保険事務を処理することができる。",a:true,e:"中小事業主の事務負担を軽くするための制度。委託すると延納の要件も緩和されます。"},
+{id:"ch15",s:"choshu",t:"tf",q:"印紙保険料は、日雇労働被保険者に賃金を支払うつど、雇用保険印紙を日雇労働被保険者手帳に貼付して納付する。",a:true,e:"日雇労働被保険者に特有の保険料です。印紙は郵便局などで購入します。"},
+{id:"ro7",s:"roichi",t:"tf",q:"労働契約法では、労働契約は、労働者及び使用者が対等の立場における合意に基づいて締結し、又は変更すべきものとされている。",a:true,e:"労働契約の原則（3条1項）。均衡考慮・仕事と生活の調和・信義誠実・権利濫用の禁止も定められています。"},
+{id:"ro8",s:"roichi",t:"mc",q:"解雇は、客観的に合理的な理由を欠き、＿であると認められない場合は、その権利を濫用したものとして無効とする。",o:["社会通念上相当","業務上必要","経営上やむを得ない","当事者間で合意済み"],a:0,e:"解雇権濫用法理（労働契約法16条）。判例法理を条文化したものです。"},
+{id:"ro9",s:"roichi",t:"tf",q:"男女雇用機会均等法では、事業主は、労働者の募集及び採用について、その性別にかかわりなく均等な機会を与えなければならない。",a:true,e:"5条。配置・昇進・降格・教育訓練なども6条で性別による差別が禁止されています。"},
+{id:"ro10",s:"roichi",t:"mc",q:"介護休業は、対象家族1人につき通算＿日まで、3回を上限として分割して取得できる。",o:["60","90","93","180"],a:2,e:"通算93日・3回まで。介護休暇（年5日、2人以上は10日）とは別の制度です。"},
+{id:"ro11",s:"roichi",t:"tf",q:"労働組合法上の労働組合は、労働者が主体となって自主的に労働条件の維持改善その他経済的地位の向上を図ることを主たる目的として組織する団体である。",a:true,e:"2条。使用者の利益代表者の参加を許すものや、主として政治運動を目的とするものは除かれます。"},
+{id:"ro12",s:"roichi",t:"mc",q:"労働協約は、書面に作成し、両当事者が署名し、又は＿することによってその効力を生ずる。",o:["記名押印","公証","届出","登記"],a:0,e:"労働組合法14条。口頭の合意だけでは労働協約としての効力は生じません。"},
+{id:"ro13",s:"roichi",t:"tf",q:"65歳未満の定年を定めている事業主は、65歳までの高年齢者雇用確保措置を講じなければならない。",a:true,e:"定年の引上げ・継続雇用制度の導入・定年の廃止のいずれかが義務です（高年齢者雇用安定法9条）。"},
+{id:"ro14",s:"roichi",t:"mc",q:"高年齢者雇用安定法では、＿歳までの就業機会を確保する措置を講ずることが事業主の努力義務とされている。",o:["65","68","70","75"],a:2,e:"2021年4月から70歳までの就業確保措置が努力義務。業務委託や社会貢献事業という選択肢もあります。"},
+{id:"ro15",s:"roichi",t:"tf",q:"通常の労働者と同視すべき短時間・有期雇用労働者については、短時間・有期雇用労働者であることを理由として、待遇について差別的取扱いをしてはならない。",a:true,e:"パートタイム・有期雇用労働法9条（均等待遇）。8条は不合理な待遇差を禁止しています（均衡待遇）。"},
+{id:"sh7",s:"shaichi",t:"tf",q:"都道府県の区域内に住所を有する者は、他の医療保険の被保険者などの適用除外に該当しない限り、その都道府県が当該都道府県内の市町村とともに行う国民健康保険の被保険者となる。",a:true,e:"国民健康保険法5条・6条。被用者保険の加入者や生活保護受給世帯などは適用除外です。"},
+{id:"sh8",s:"shaichi",t:"mc",q:"後期高齢者医療制度は、都道府県ごとにその区域内のすべての市町村が加入して設ける＿が運営する。",o:["後期高齢者医療広域連合","国民健康保険団体連合会","全国健康保険協会","社会保険診療報酬支払基金"],a:0,e:"運営主体は後期高齢者医療広域連合。保険料の徴収などは市町村が行います。"},
+{id:"sh9",s:"shaichi",t:"tf",q:"介護保険の要介護認定は、市町村に置かれる介護認定審査会の審査・判定の結果に基づいて行われる。",a:true,e:"申請→認定調査・主治医意見書→介護認定審査会の判定→市町村が認定、という流れです。"},
+{id:"sh10",s:"shaichi",t:"mc",q:"確定拠出年金の個人型（iDeCo）を実施するのは＿である。",o:["国民年金基金連合会","日本年金機構","企業年金連合会","厚生労働省"],a:0,e:"個人型は国民年金基金連合会、企業型は事業主が実施します。"},
+{id:"sh11",s:"shaichi",t:"tf",q:"社会保険労務士となる資格を有する者が社会保険労務士となるには、全国社会保険労務士会連合会に備える社会保険労務士名簿に登録を受けなければならない。",a:true,e:"社労士法14条の2。登録の事務は連合会が行います。"},
+{id:"sh12",s:"shaichi",t:"mc",q:"社会保険労務士に対する懲戒処分（戒告・業務停止・失格処分）を行うのは＿である。",o:["厚生労働大臣","都道府県知事","全国社会保険労務士会連合会","都道府県労働局長"],a:0,e:"懲戒処分は厚生労働大臣が行います（社労士法25条の2・25条の3）。"},
+{id:"sh13",s:"shaichi",t:"tf",q:"船員保険の保険者は、全国健康保険協会である。",a:true,e:"2010年1月から全国健康保険協会が保険者。職務上の災害部分は労災保険に統合されています。"},
+{id:"sh14",s:"shaichi",t:"mc",q:"介護保険の保険給付のうち、要支援者を対象とするものを＿という。",o:["予防給付","介護給付","市町村特別給付","地域支援事業"],a:0,e:"要介護者には介護給付、要支援者には予防給付。市町村特別給付は条例で独自に定めるものです。"},
+{id:"sh15",s:"shaichi",t:"tf",q:"児童手当は原則として住所地の市町村長が認定・支給するが、公務員については所属庁が支給する。",a:true,e:"公務員の児童手当は所属庁から支給されます。2024年10月から高校生年代まで拡大されました。"},
+{id:"kp7",s:"kenpo",t:"tf",q:"健康保険（日雇特例被保険者の保険を除く）の保険者は、全国健康保険協会及び健康保険組合である。",a:true,e:"協会けんぽと組合健保の2種類。日雇特例被保険者の保険者は全国健康保険協会のみです。"},
+{id:"kp8",s:"kenpo",t:"mc",q:"傷病手当金の額は、1日につき、直近の継続した12月間の各月の標準報酬月額の平均額の30分の1に相当する額の＿に相当する額である。",o:["2分の1","3分の2","4分の3","5分の4"],a:1,e:"標準報酬日額相当額の3分の2。出産手当金も同じ計算方法です。"},
+{id:"kp9",s:"kenpo",t:"tf",q:"健康保険の被保険者は、適用事業所に使用されるに至った日から被保険者の資格を取得する。",a:true,e:"35条。資格喪失は「その翌日」（死亡や退職の翌日）が原則なので、取得日との違いに注意。"},
+{id:"kp10",s:"kenpo",t:"mc",q:"随時改定は、固定的賃金の変動により、継続した3か月間の報酬の平均による等級が従前と比べて＿等級以上の差を生じた場合に行われる。",o:["1","2","3","5"],a:1,e:"2等級以上の差が条件。変動月から4か月目に改定されます。"},
+{id:"kp11",s:"kenpo",t:"tf",q:"70歳未満の被保険者が療養の給付を受ける際の一部負担金の割合は、原則として3割である。",a:true,e:"70歳未満は3割（義務教育就学前は2割）。70〜74歳は原則2割、現役並み所得者は3割です。"},
+{id:"kp12",s:"kenpo",t:"mc",q:"健康保険の標準賞与額は、年度における累計額＿が上限とされている。",o:["540万円","573万円","600万円","650万円"],a:1,e:"健康保険は年度累計573万円。厚生年金保険は1か月あたり150万円が上限です。"},
+{id:"kp13",s:"kenpo",t:"tf",q:"任意継続被保険者の保険料は、事業主と被保険者が折半して負担する。",a:false,e:"任意継続被保険者は在職していないので、保険料は全額自己負担です。"},
+{id:"kp14",s:"kenpo",t:"mc",q:"全国健康保険協会が管掌する健康保険の一般保険料率は、＿ごとに定められる。",o:["都道府県","業種","事業所規模","市町村"],a:0,e:"支部（都道府県）単位で、3%〜13%の範囲で決定されます。"},
+{id:"kp15",s:"kenpo",t:"tf",q:"高額療養費は、同一月に支払った一部負担金等の額が、所得等に応じた自己負担限度額を超えた場合に、その超えた額が支給されるものである。",a:true,e:"同一月・世帯合算・多数回該当などのしくみがあります。"},
+{id:"kn7",s:"kokunen",t:"tf",q:"65歳以上の厚生年金保険の被保険者で、老齢又は退職を支給事由とする年金給付の受給権を有する者は、第2号被保険者とならない。",a:true,e:"附則3条。年金を受け取れる65歳以上の会社員は第2号でなくなり、その配偶者も第3号でなくなります。"},
+{id:"kn8",s:"kokunen",t:"mc",q:"障害基礎年金を受けるには、原則として、初診日の属する月の前々月までの被保険者期間のうち、保険料納付済期間と免除期間を合算した期間が＿以上あることが必要である。",o:["2分の1","3分の2","4分の3","10分の9"],a:1,e:"3分の2要件。特例として、直近1年間に未納がなければよいとする要件もあります。"},
+{id:"kn9",s:"kokunen",t:"tf",q:"障害基礎年金2級の額は、満額の老齢基礎年金と同額である。",a:true,e:"2級は老齢基礎年金の満額と同額、1級はその1.25倍。子がいれば加算があります。"},
+{id:"kn10",s:"kokunen",t:"mc",q:"障害基礎年金1級の額は、2級の額の100分の＿に相当する額である。",o:["110","120","125","150"],a:2,e:"1級は2級の125%。障害厚生年金の1級も報酬比例部分の1.25倍です。"},
+{id:"kn11",s:"kokunen",t:"tf",q:"遺族基礎年金を受けることができる遺族は、死亡した者によって生計を維持されていた「子のある配偶者」又は「子」である。",a:true,e:"子のない配偶者や父母は対象外。この場合は寡婦年金や死亡一時金を検討します。"},
+{id:"kn12",s:"kokunen",t:"mc",q:"国民年金の保険料を徴収する権利は、＿を経過したときは時効によって消滅する。",o:["2年","3年","5年","10年"],a:0,e:"保険料の徴収権は2年。年金を受ける権利（支分権）の時効は5年です。"},
+{id:"kn13",s:"kokunen",t:"tf",q:"学生納付特例の期間は、老齢基礎年金の受給資格期間には算入されるが、追納しなければ年金額には反映されない。",a:true,e:"学生納付特例と納付猶予は年金額に反映されません（全額免除は国庫負担分が反映）。"},
+{id:"kn14",s:"kokunen",t:"mc",q:"保険料の免除を受けた期間は、厚生労働大臣の承認を受け、承認の日の属する月前＿以内の期間について追納することができる。",o:["2年","5年","10年","20年"],a:2,e:"追納は10年以内。3年度目以降は当時の保険料に加算額が付きます。"},
+{id:"kn15",s:"kokunen",t:"tf",q:"付加保険料は、第1号被保険者（保険料免除者などを除く）が申出により納付するもので、月額400円である。",a:true,e:"付加保険料400円で、付加年金は200円×納付月数。2年で元が取れる計算です。"},
+{id:"kg7",s:"kounen",t:"tf",q:"厚生年金保険の適用事業所に使用される70歳未満の者は、適用除外に該当しない限り、被保険者となる。",a:true,e:"当然被保険者（9条）。日々雇い入れられる者など、一定の適用除外があります。"},
+{id:"kg8",s:"kounen",t:"mc",q:"厚生年金保険の標準賞与額の上限は、1か月あたり＿である。",o:["100万円","150万円","200万円","573万円"],a:1,e:"厚生年金は1か月150万円、健康保険は年度累計573万円。比べて覚えましょう。"},
+{id:"kg9",s:"kounen",t:"tf",q:"特別支給の老齢厚生年金は、昭和36年4月2日以後に生まれた男性には支給されない。",a:true,e:"支給開始年齢の段階的引上げが完了し、男性は昭和36年4月2日以後生まれから対象外です（女性は5年遅れ）。"},
+{id:"kg10",s:"kounen",t:"mc",q:"障害厚生年金の受給権者に生計を維持されている65歳未満の配偶者がいる場合、障害等級＿に該当するときに限り加給年金額が加算される。",o:["1級のみ","1級・2級","2級・3級","1〜3級"],a:1,e:"配偶者加給年金額は1級・2級のみ。3級には加算されません。"},
+{id:"kg11",s:"kounen",t:"tf",q:"障害手当金は、初診日から起算して5年を経過する日までに傷病が治り、障害等級3級より軽い一定の障害の状態にある場合に支給される一時金である。",a:true,e:"厚生年金独自の一時金。額は報酬比例の年金額の2年分（最低保障あり）です。"},
+{id:"kg12",s:"kounen",t:"mc",q:"遺族厚生年金を受けることができる遺族の順位は、配偶者・子、＿、孫、祖父母の順である。",o:["父母","兄弟姉妹","叔父叔母","甥姪"],a:0,e:"配偶者・子→父母→孫→祖父母。兄弟姉妹は遺族厚生年金の遺族になりません。"},
+{id:"kg13",s:"kounen",t:"tf",q:"老齢厚生年金の加給年金額の対象となる配偶者は、原則として65歳未満であることが必要である。",a:true,e:"配偶者が65歳になると加給年金は終わり、配偶者側に振替加算が付く場合があります。"},
+{id:"kg14",s:"kounen",t:"mc",q:"65歳から支給される老齢厚生年金は、老齢基礎年金の受給資格期間を満たし、厚生年金保険の被保険者期間が＿以上あれば支給される。",o:["1か月","6か月","1年","10年"],a:0,e:"本来の老齢厚生年金は1か月以上でOK。特別支給の老齢厚生年金は1年以上必要です。"},
+{id:"kg15",s:"kounen",t:"tf",q:"老齢厚生年金の受給権者が厚生年金保険の被保険者である場合、賃金と年金の合計額に応じて、年金の一部又は全部が支給停止されることがある。",a:true,e:"在職老齢年金のしくみ。支給停止の基準額は改正で見直されるので最新の額を確認しましょう。"}
+];
+const QM=Object.fromEntries(Q.map(q=>[q.id,q]));
+const ROUTES={S:{n:"出発の地",c:"#8a5a32"},A:{n:"労働の道",sub:"労基・安衛・労一",c:"#d4502c"},B:{n:"労働保険の道",sub:"労災・雇用・徴収",c:"#2a8291"},C:{n:"社会保険の道",sub:"健保・社一・国年・厚年",c:"#7d50b8"},G:{n:"ゴール",c:"#b07a1e"}};
+// id, n=country, r=region, b=bean, d=desc, c=bean color, ro=route, sub=subjects (null=all), req=prerequisites, need=correct needed (default 65%)
+const ST=[
+{id:"br",ro:"S",n:"ブラジル",r:"南米",b:"サントス",d:"ナッツのような香ばしさとやさしい苦み。ブレンドの土台になる定番豆。",c:"#8a5a32",sub:null,req:[],need:6,tag:"全科目お試し"},
+{id:"co",ro:"A",n:"コロンビア",r:"南米",b:"スプレモ",d:"甘い香りとまろやかなコク。スプレモは大粒豆の格付け。",c:"#7a4a28",sub:["kijun"],req:["br"]},
+{id:"gt",ro:"A",n:"グアテマラ",r:"中米",b:"アンティグア",d:"火山のふもとで育つ、チョコのようなコクと華やかな酸味。",c:"#6e3f22",sub:["anei"],req:["co"]},
+{id:"cr",ro:"A",n:"コスタリカ",r:"中米",b:"タラス",d:"明るくクリーンな酸味。高地で丁寧に育てられる豆。",c:"#9a6236",sub:["roichi"],req:["gt"]},
+{id:"jm",ro:"A",n:"ジャマイカ",r:"カリブ",b:"ブルーマウンテン",d:"香り・酸味・苦みのバランスが絶妙。樽に詰めて出荷される高級豆。",c:"#a86e3e",sub:["kijun","anei","roichi"],req:["cr"],need:8,tag:"労働の道 総まとめ"},
+{id:"ke",ro:"B",n:"ケニア",r:"アフリカ",b:"AA",d:"カシスのような力強い酸味。AAは大粒豆の最上位グレード。",c:"#7d3e22",sub:["rousai"],req:["br"]},
+{id:"tz",ro:"B",n:"タンザニア",r:"アフリカ",b:"キリマンジャロ",d:"野性味のある酸味とすっきりした後味。",c:"#86502c",sub:["koyou"],req:["ke"]},
+{id:"ye",ro:"B",n:"イエメン",r:"中東",b:"モカ・マタリ",d:"ワインのような独特の香り。名前はかつての積出港モカに由来。",c:"#5e3420",sub:["choshu"],req:["tz"]},
+{id:"et",ro:"B",n:"エチオピア",r:"アフリカ",b:"イルガチェフェ",d:"紅茶や柑橘のような華やかな香り。コーヒー発祥の地とされる国。",c:"#b0703a",sub:["rousai","koyou","choshu"],req:["ye"],need:8,tag:"労働保険の道 総まとめ"},
+{id:"id",ro:"C",n:"インドネシア",r:"アジア",b:"マンデリン",d:"スマトラ島産。重厚なコクとハーブのような香り。",c:"#4a2a18",sub:["kenpo"],req:["br"]},
+{id:"in",ro:"C",n:"インド",r:"アジア",b:"モンスーン・マラバール",d:"モンスーンの湿った風にさらして熟成させる、まろやかで個性的な豆。",c:"#a37a4c",sub:["shaichi"],req:["id"]},
+{id:"vn",ro:"C",n:"ベトナム",r:"アジア",b:"ロブスタ",d:"苦みとコクが力強い豆。練乳を入れるベトナムコーヒーでおなじみ。",c:"#3f2414",sub:["kokunen"],req:["in"]},
+{id:"pg",ro:"C",n:"パプアニューギニア",r:"太平洋",b:"シグリ",d:"高地の農園で育つ、甘みとやわらかな酸味のバランス型。",c:"#8c5a2e",sub:["kounen"],req:["vn"]},
+{id:"hw",ro:"C",n:"ハワイ",r:"太平洋",b:"コナ",d:"火山の斜面で育つ。軽やかな酸味と甘い香り。",c:"#9c5e30",sub:["kenpo","shaichi","kokunen","kounen"],req:["pg"],need:8,tag:"社会保険の道 総まとめ"},
+{id:"pa",ro:"G",n:"パナマ",r:"中米",b:"ゲイシャ",d:"ジャスミンのような香り。品評会で世界最高峰の評価を受ける伝説の豆。",c:"#c0843f",sub:null,req:["jm","et","hw"],need:10,tag:"全科目・全問正解"}
+];
+const SM=Object.fromEntries(ST.map(s=>[s.id,s]));
+const OLD=["br","co","gt","cr","jm","et","ke","tz","ye","id","hw","pa"];
+const RANKS=[[0,"豆ひろい"],[100,"見習いバリスタ"],[300,"バリスタ"],[700,"ラテアーティスト"],[1500,"ロースター"],[3000,"マスターバリスタ"],[6000,"伝説のバリスタ"]];
+const $=id=>document.getElementById(id);
+const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>dkey(new Date());
+const pct=(c,a)=>a?Math.round(c/a*100):0;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sbj=s=>s?s.map(k=>SHORT[k]).join("・"):"全科目";
+
+/* ---------- save data ---------- */
+const KEY="srq-v1";
+const fresh=()=>({v:1,cp:0,peak:0,stage:0,beans:{},bn:{},mig2:true,qs:{},days:{},sess:[],bonusDay:"",snd:true,upd:0});
+let S=fresh();
+try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.v===1)S=Object.assign(fresh(),{mig2:false},j)}catch(e){}
+function migrate(){if(S.mig2)return;S.bn=S.bn||{};Object.entries(S.beans||{}).forEach(([k,t])=>{const g=k.endsWith("g"),id=OLD[parseInt(k)];if(id)S.bn[id+(g?"g":"")]=t});S.mig2=true}
+migrate();S.peak=Math.max(S.peak||0,S.cp);
+let ref=null,busy=false,again=false;
+function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push()}
+async function push(){if(!ref)return;if(busy){again=true;return}busy=true;try{await ref.set(JSON.parse(JSON.stringify(S)))}catch(e){$("syncState").textContent="この端末に保存中（クラウド保存に失敗）"}busy=false;if(again){again=false;push()}}
+(async()=>{
+  try{
+    if(!window.claude||!claude.use)return;
+    const [db,u]=await Promise.all([claude.use("db"),claude.use("user")]);
+    if(!db||!u)return;
+    const id=await u.id();if(!id)return;
+    const r=db.doc("data/users/"+id+"/progress");
+    const snap=await Promise.race([r.get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),10000))]);
+    if(snap.exists){const d=snap.data();if(d&&d.v===1&&(d.upd||0)>(S.upd||0)){S=Object.assign(fresh(),{mig2:false},JSON.parse(JSON.stringify(d)));migrate();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!G)refresh()}}
+    else if(snap.metadata&&snap.metadata.fromCache)return;
+    ref=r;$("syncState").textContent="クラウドに自動保存中";
+    if(S.upd&&(!snap.exists||(snap.data().upd||0)<S.upd))push();
+  }catch(e){}
+})();
+
+/* ---------- sound ---------- */
+let ac=null;
+function tone(seq){if(!S.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();seq.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+i*.08;o.start(t);o.stop(t+.07)})}catch(e){}}
+const SND={ok:[660,880,1320],ng:[220,160],un:[440,392],win:[523,659,784,1047,784,1047],lose:[392,330,262]};
+
+/* ---------- sprites ---------- */
+const px=(map,col)=>map.flatMap((r,y)=>[...r].map((ch,x)=>col[ch]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${col[ch]}"/>`:"")).join("");
+const CUP=["....s..s..s.....",".....s..s..s....","....s..s..s.....","................","..eeeeeeeeee....","..ecccccccce....","..ewwwwwwwweee..","..ewwwwwwwwe.e..","..ewhwwwwwwe.e..","..ewhwwwwwweee..","...ewwwwwwe.....","....eeeeee......",".pppppppppppp...","..pppppppppp....","................"];
+$("cup").innerHTML='<g class="steam">'+px(CUP,{s:"#d9c7b2"})+"</g>"+px(CUP,{e:"#2a170c",c:"#6b3b1c",w:"#fff7ea",h:"#ffd9a8",p:"#c98a4b"});
+const BEAN=["..eeee..",".ehccce.","ehccdcce","ecccdcce","ecccdcce","eccdccce","eccdccce","ecdcccce",".ecccce.","..eeee.."];
+const shade=(hex,k)=>{const n=parseInt(hex.slice(1),16);const f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return"#"+[f(n>>16),f(n>>8&255),f(n&255)].map(v=>v.toString(16).padStart(2,"0")).join("")};
+const bean=(c,mode)=>mode==="gold"?px(BEAN,{e:"#2a170c",c:"#f2b632",d:"#a06a00",h:"#fff3b0"}):mode==="lock"?px(BEAN,{e:"#5a4030",c:"#7a6250",d:"#5a4030",h:"#8a7260"}):px(BEAN,{e:"#2a170c",c,d:shade(c,.55),h:shade(c,1.5)});
+$("hdrBean").innerHTML=bean("#8a5a32");
+const SPK=["...s.......","..ss.......","sss s......".replace(" ","s"),"ssss.......","ssss.......","ssss.......","..ss.......","...s......."," ".repeat(11)];
+const WAVE=["......w....",".....w..w..","......w..w.","......w..w.","......w..w.","......w..w.",".....w..w..","......w....","..........."];
+const MUTE=["...........","...........","......x...x",".......x.x.","........x..",".......x.x.","......x...x","...........","..........."];
+
+/* ---------- views ---------- */
+const VIEWS={home:"vHome",map:"vMap",stage:"vStage",free:"vFree",quiz:"vQuiz",res:"vRes",dex:"vDex",stats:"vStats"};
+let G=null;
+function show(v){Object.values(VIEWS).forEach(id=>$(id).classList.add("hide"));$(VIEWS[v]).classList.remove("hide");window.scrollTo(0,0);if(v!=="quiz")G=v==="res"?G:null;refresh();({map:renderMap,dex:renderDex,stats:renderStats,free:renderFree})[v]?.()}
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.go)));
+
+const rankOf=cp=>{let i=0;RANKS.forEach((r,k)=>{if(cp>=r[0])i=k});return i};
+const beanCount=()=>Object.keys(S.bn).filter(k=>SM[k.replace(/g$/,"")]).length;
+const cleared=s=>!!S.bn[s.id];
+const isOpen=s=>cleared(s)||s.req.every(r=>S.bn[r]);
+const stLen=s=>Math.min(10,stagePool(s.id).length);
+const needOf=s=>s.need?Math.min(s.need,stLen(s)):Math.ceil(stLen(s)*.65);
+function refresh(){
+  const i=rankOf(S.peak),cur=RANKS[i],nx=RANKS[i+1];
+  $("hdrCp").textContent=S.cp;$("hdrRank").textContent=cur[1];$("lvName").textContent="称号："+cur[1];$("hdrBeans").textContent=beanCount();
+  $("lvNext").textContent=nx?`次まで ${nx[0]-S.peak}CP`:"最高ランク！";
+  $("lvBar").style.width=(nx?Math.round((S.peak-cur[0])/(nx[0]-cur[0])*100):100)+"%";
+  $("todayState").textContent=S.bonusDay===today()?"獲得済み ✓":"未獲得";
+  $("sndBtn").setAttribute("aria-pressed",S.snd);$("sndBtn").setAttribute("aria-label",S.snd?"効果音オン（タップでミュート）":"効果音オフ（タップでオン）");$("sndIco").innerHTML=px(SPK,{s:"currentColor"})+px(S.snd?WAVE:MUTE,{w:"currentColor",x:"#ff5a36"});
+  $("qCount").textContent=`全${Q.length}問中 ${Object.keys(S.qs).filter(k=>QM[k]).length}問に挑戦済み`;
+  $("dexCnt").textContent=`${beanCount()}/${ST.length*2}`;
+  const av=ST.filter(s=>isOpen(s)&&!cleared(s)),cc=ST.filter(cleared).length;
+  $("nextLbl").textContent=`クリア ${cc}/${ST.length}か国`;
+  if(av.length){$("nextName").textContent=av.map(s=>s.n).join("・");$("nextCond").textContent=av.length>1?"いま挑戦できる国。好きな道から進もう":`${av[0].tag||sbj(av[0].sub)} ・ ${needOf(av[0])}/${stLen(av[0])}問正解でクリア`;$("nextBean").innerHTML=bean(av[0].c,"lock")}
+  else{const g=ST.filter(s=>!S.bn[s.id+"g"]).length;$("nextName").textContent=g?"ゴールド豆を集めよう":"完全コンプリート！";$("nextCond").textContent=g?`残り${g}粒。各国で全問正解すると手に入ります`:"すべての豆を集めました";$("nextBean").innerHTML=bean("","gold")}
+}
+$("goNext").onclick=()=>show("map");$("goDex").onclick=()=>show("dex");$("goFree").onclick=()=>show("free");
+$("goStats").onclick=()=>show("stats");$("resStats").onclick=()=>show("stats");$("resHome").onclick=()=>show("home");
+
+/* ---------- map ---------- */
+function tnode(s){
+  const done=cleared(s),open=isOpen(s),g=S.bn[s.id+"g"];
+  const cls=done?(g?"done gold":"done"):open?"open":"lock";
+  return `<button class="tn ${cls}${s.ro==="G"?" goal":""}" data-id="${s.id}"><svg class="px" viewBox="0 0 8 10">${bean(s.c,done?(g?"gold":""):"lock")}</svg><b>${done||open?s.n:"？？？"}</b><small>${s.tag&&s.ro!=="S"?"総まとめ":sbj(s.sub)}</small><span class="st">${done?(g?"★GOLD":"CLEAR"):open?"NEXT":"LOCK"}</span></button>`;
+}
+function renderMap(){
+  const col=r=>`<div class="col" style="--rc:${ROUTES[r].c}"><div class="rh">${ROUTES[r].n}<small>${ROUTES[r].sub}</small></div>${ST.filter(s=>s.ro===r).map(tnode).join("")}</div>`;
+  $("tree").innerHTML=`<div class="hub">${tnode(SM.br)}</div><div class="fork down"></div><div class="cols">${col("A")}${col("B")}${col("C")}</div><div class="fork up"></div><div class="hub">${tnode(SM.pa)}</div>`;
+  $("tree").querySelectorAll(".tn").forEach(b=>b.onclick=()=>{const s=SM[b.dataset.id];if(isOpen(s))openStage(s.id);else modal(s.ro==="G"?"3つの道の終点（ジャマイカ・エチオピア・ハワイ）をすべてクリアすると解放されます。":`${s.req.map(r=>cleared(SM[r])||isOpen(SM[r])?SM[r].n:"手前の国").join("・")}をクリアすると解放されます。（${ROUTES[s.ro].n}：${sbj(s.sub)}）`,null,bean("","lock"))});
+  const c=$("tree").querySelector(".tn.open");if(c)c.scrollIntoView({block:"center"});
+}
+function stagePool(id){const s=SM[id];return Q.filter(q=>!s.sub||s.sub.includes(q.s))}
+function openStage(id){
+  const s=SM[id],done=cleared(s),g=S.bn[id+"g"],R=ROUTES[s.ro];
+  $("stageBox").innerHTML=`<svg class="px" viewBox="0 0 8 10">${bean(s.c,done?(g?"gold":""):"lock")}</svg><p class="cn"><span style="background:${R.c};color:#fff;padding:1px 8px;border:2px solid var(--edge)">${R.n}</span> ${s.r}</p><h3>${s.n}</h3><p>この国の豆「${s.b}」${done?"は入手済み。":"を手に入れよう。"}</p>
+  <div class="cond"><span>出題</span><span>${s.tag?s.tag+"（"+sbj(s.sub)+"）":SUBJ[s.sub[0]]}</span><span>クリア</span><span>${stLen(s)}問中 ${needOf(s)}問以上正解</span><span>報酬</span><span>${done?"ゴールド豆（全問正解）":"豆＋初回クリア +50CP"}</span>${g?`<span>状態</span><span>ゴールド豆入手済み ★</span>`:""}</div>`;
+  $("stageGo").onclick=()=>start(stagePool(id),s.n,()=>stagePool(id),id);
+  show("stage");
+}
+
+/* ---------- free ---------- */
+let FMT="mix";
+document.querySelectorAll("#fmtSeg button").forEach(b=>b.addEventListener("click",()=>{FMT=b.dataset.f;document.querySelectorAll("#fmtSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderFree()}));
+const pool=()=>Q.filter(q=>FMT==="mix"||q.t===FMT);
+function weakPick(n,from){
+  const p=from||pool();const sub=subjStats();const ws={};sub.forEach(x=>ws[x.k]=x.a?(1-x.c/x.a):.5);
+  const sc=q=>{const s=S.qs[q.id];if(!s)return 1+Math.random()*.5;return (1-s.c/s.a)*3+(s.lw?1:0)+(s.u?.5:0)+(s.lw&&Date.now()-s.lw<864e5*3?.5:0)+Math.random()*.3};
+  return p.map(q=>[q,sc(q)+ws[q.s]]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);
+}
+$("goRandom").onclick=()=>start(pool(),"ランダム",()=>pool());
+$("goWeak").onclick=()=>start(weakPick(10),"苦手克服",()=>weakPick(10));
+$("stWeak").onclick=()=>start(weakPick(10,Q),"苦手克服",()=>weakPick(10,Q));
+function renderFree(){
+  const st=Object.fromEntries(subjStats().map(x=>[x.k,x]));
+  $("subjList").innerHTML=Object.keys(SUBJ).map(k=>{const x=st[k];const n=pool().filter(q=>q.s===k).length;return `<button class="btn sbtn" data-s="${k}"><span>${SUBJ[k]}</span><small>${n}問${x.a?` ・ ${pct(x.c,x.a)}%`:""}</small></button>`}).join("");
+  $("subjList").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.s;start(pool().filter(q=>q.s===k),SHORT[k],()=>pool().filter(q=>q.s===k))});
+}
+
+/* ---------- quiz ---------- */
+function start(qs,label,remake,st){
+  if(!qs.length){modal("この条件の問題がありません。出題形式を変えてみてください。");return}
+  show("quiz");
+  G={qs:shuf(qs).slice(0,10),i:0,res:[],combo:0,maxc:0,cp:0,label,remake,st};
+  renderQ();
+}
+function renderQ(){
+  const q=G.qs[G.i];G.lock=false;
+  $("qSubj").textContent=(G.st!=null?SM[G.st].n+" ・ ":"")+SHORT[q.s];$("qNo").textContent=`${G.i+1}/${G.qs.length}`;
+  $("qCp").textContent=(G.cp<0?"":"+")+G.cp+"CP";
+  $("qProg").innerHTML=G.qs.map((_,k)=>`<i class="${k<G.i?G.res[k].r:k===G.i?"now":""}"></i>`).join("");
+  $("qCard").innerHTML=`<span class="kind">${q.t==="tf"?"○×問題 — 正しければ○、誤りなら×":"穴埋め四択 — ？に入る語句は？"}</span>`+q.q.replace("＿",'<span class="blank">？</span>');
+  $("qCard").classList.remove("pop");void $("qCard").offsetWidth;$("qCard").classList.add("pop");
+  const A=$("qAns"),dk='<button class="btn dk" data-v="u">わからない</button>';
+  if(q.t==="tf"){A.className="ans tf";A.innerHTML=`<button class="btn big" data-v="1" aria-label="正しい">○</button><button class="btn big" data-v="0" aria-label="誤り">×</button>`+dk}
+  else{A.className="ans";A.innerHTML=shuf(q.o.map((_,k)=>k)).map(k=>`<button class="btn" data-v="${k}">${q.o[k]}</button>`).join("")+dk}
+  A.querySelectorAll("button").forEach(b=>b.onclick=()=>answer(b));
+  $("qFb").classList.add("hide");$("qCombo").textContent=G.combo>1?`COMBO x${G.combo}`:"";
+}
+function answer(btn){
+  if(G.lock)return;G.lock=true;
+  const q=G.qs[G.i],raw=btn.dataset.v,un=raw==="u",v=+raw;
+  const ok=!un&&(q.t==="tf"?(v===1)===q.a:v===q.a);
+  const r=ok?"ok":un?"un":"ng";
+  const rightV=String(q.t==="tf"?(q.a?1:0):q.a);
+  $("qAns").querySelectorAll("button").forEach(b=>{b.style.pointerEvents="none";if(b.dataset.v===rightV)b.classList.add("right")});
+  if(r==="ng")btn.classList.add("wrong");if(un)btn.classList.add("picked");
+  let gain=0;
+  if(ok){G.combo++;G.maxc=Math.max(G.maxc,G.combo);gain=10+Math.min(10,(G.combo-1)*2)}
+  else{G.combo=0;if(r==="ng"){gain=-5;$("qCard").classList.add("shake");setTimeout(()=>$("qCard").classList.remove("shake"),320)}}
+  G.cp+=gain;tone(SND[r]);
+  const s=S.qs[q.id]||{a:0,c:0,u:0,lw:0};s.u=s.u||0;s.a++;if(ok)s.c++;else{s.lw=Date.now();if(un)s.u++}S.qs[q.id]=s;
+  const d=S.days[today()]||{a:0,c:0};d.a++;if(ok)d.c++;S.days[today()]=d;
+  G.res.push({id:q.id,r});
+  save();
+  const ct=q.t==="tf"?(q.a?"正解は ○":"正解は ×"):`正解は「${q.o[q.a]}」`;
+  $("fbTitle").className=r;
+  $("fbTitle").innerHTML=ok?`正解！ <span class="gain">+${gain}CP</span>`:un?`${ct} <span class="gain">±0CP</span>`:`ざんねん… <span class="gain minus">${gain}CP</span>`;
+  $("fbText").textContent=(ok?ct+"。":un?"ここで覚えよう。":ct+"。")+q.e;
+  $("qFb").classList.remove("hide");
+  $("qCp").textContent=(G.cp<0?"":"+")+G.cp+"CP";
+  $("qCombo").textContent=G.combo>1?`COMBO x${G.combo}`:"";
+  $("nextBtn").textContent=G.i+1<G.qs.length?"つぎへ ▶":"結果を見る ▶";
+  chatReset(q,un?"わからない":q.t==="tf"?(v===1?"○":"×"):q.o[v],r);
+  $("qFb").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("nextBtn").onclick=()=>{chatStop();G.i++;if(G.i<G.qs.length)renderQ();else finish()};
+$("quitBtn").onclick=()=>modal("中断しますか？（ここまでの回答とCPの増減は記録されます。ステージはクリア扱いになりません）",()=>{commit(false);show(G&&G.st!=null?"map":"home")});
+
+function commit(full){
+  const before=rankOf(S.peak);
+  const n=G.res.length,c=G.res.filter(r=>r.r==="ok").length;
+  const out={n,c,base:G.cp,perfect:0,bonus:0,first:0,clear:false,newBean:null,gold:null};
+  if(full&&n>=5&&c===n)out.perfect=30;
+  if(n>0&&S.bonusDay!==today()){out.bonus=20;S.bonusDay=today()}
+  if(full&&G.st!=null){
+    const k=G.st,s=SM[k],was=Object.fromEntries(ST.map(x=>[x.id,isOpen(x)]));
+    out.clear=c>=needOf(s);
+    if(out.clear&&!S.bn[k]){S.bn[k]=Date.now();out.newBean=k;out.first=50}
+    if(c===n&&n>=stLen(s)&&!S.bn[k+"g"]){S.bn[k+"g"]=Date.now();out.gold=k}
+    out.unl=ST.filter(x=>!was[x.id]&&isOpen(x));
+  }
+  out.total=out.base+out.perfect+out.bonus+out.first;
+  S.cp=Math.max(0,S.cp+out.total);S.peak=Math.max(S.peak,S.cp);
+  if(n>0){S.sess.push({t:Date.now(),n,c,cp:out.total,m:G.label});if(S.sess.length>60)S.sess=S.sess.slice(-60)}
+  out.up=rankOf(S.peak)>before?RANKS[rankOf(S.peak)][1]:null;
+  save();return out;
+}
+function finish(){
+  const o=commit(true),st=G.st!=null?SM[G.st]:null;
+  let msg;
+  if(st)msg=o.clear?`${st.n} クリア！`:`あと${needOf(st)-o.c}問…！再挑戦しよう`;
+  else{const p=pct(o.c,o.n);msg=p===100?"完璧な一杯！":p>=80?"いい香り！合格圏の味":p>=60?"まずまずの抽出":"まだ豆が若いかも…復習しよう"}
+  tone(st&&!o.clear?SND.lose:SND.win);
+  const ng=G.res.filter(r=>r.r==="ng").length,un=G.res.filter(r=>r.r==="un").length;
+  const row=(l,v,cls)=>`<span${cls?` class="${cls}"`:""}>${l}</span><span${cls?` class="${cls}"`:""}>${v}</span>`;
+  const beanBox=(k,gold)=>`<div class="get"><svg class="px" viewBox="0 0 8 10">${bean(SM[k].c,gold?"gold":"")}</svg><b>${gold?"ゴールド豆":"新しい豆"}ゲット！</b><small>${SM[k].n}「${SM[k].b}」${gold?"（全問正解の証）":""}</small><small style="color:#c9a983;margin-top:4px">${SM[k].d}</small></div>`;
+  $("resBox").innerHTML=`<p class="msg">${msg}</p><div class="big">${o.c}/${o.n}</div><p style="margin:0;color:var(--sub);font-size:15px">${G.label} ・ ミス${ng} ・ わからない${un} ・ 最大コンボ${G.maxc}</p>
+  <div class="earn">${row("回答ポイント",(o.base>=0?"+":"")+o.base)}${o.perfect?row("パーフェクト","+"+o.perfect):""}${o.first?row("初回クリア","+"+o.first):""}${o.bonus?row("本日の一杯","+"+o.bonus):""}${row("合計",(o.total>=0?"+":"")+o.total+"CP","t")}</div>
+  ${o.newBean!=null?beanBox(o.newBean,false):""}${o.gold!=null?beanBox(o.gold,true):""}
+  ${o.unl&&o.unl.length?`<p style="margin:12px 0 0">新しく解放：${o.unl.map(x=>`${x.n}（${ROUTES[x.ro].n}）`).join("・")}</p>`:""}
+  ${o.newBean==="pa"?`<div class="rankup">世界一周達成！残るはゴールド豆のコンプリート</div>`:""}
+  ${o.up?`<div class="rankup pop">称号アップ！「${o.up}」</div>`:""}`;
+  const miss=G.res.filter(x=>x.r!=="ok");
+  $("retryMiss").classList.toggle("hide",!miss.length);
+  const mq=miss.map(x=>QM[x.id]);
+  $("retryMiss").onclick=()=>start(mq,"復習",()=>mq);
+  const unl=o.unl||[],g=G;
+  $("againBtn").textContent=!st?"もう一杯":!o.clear?"もう一度挑戦":unl.length===1?`▶ 次の国「${unl[0].n}」へ`:unl.length>1?"▶ マップで次の道をえらぶ":"▶ ワールドマップへ";
+  $("againBtn").onclick=()=>!st||!o.clear?start(g.remake(),g.label,g.remake,g.st):unl.length===1?openStage(unl[0].id):show("map");
+  $("missList").innerHTML=miss.length?`<h3>復習しておきたい問題</h3>`+miss.map(x=>{const q=QM[x.id];return `<div class="box mi"><b style="color:${x.r==="ng"?"var(--ng)":"var(--sub)"}">${x.r==="ng"?"ミス":"わからない"} ・ ${SHORT[q.s]}</b><p>${q.q.replace("＿","【　】")}</p><p style="color:var(--ok)">${q.t==="tf"?(q.a?"正解：○":"正解：×"):"正解："+q.o[q.a]}</p><p class="ex">${q.e}</p></div>`}).join(""):"";
+  show("res");
+}
+
+/* ---------- dex ---------- */
+function renderDex(){
+  const tot=ST.length*2,n=beanCount();
+  $("dexPct").textContent=pct(n,tot)+"%";$("dexBar").style.width=pct(n,tot)+"%";
+  const card=(s,g)=>{const has=S.bn[s.id+(g?"g":"")];return `<button class="card ${has?(g?"g":""):"no"}" data-id="${s.id}" data-g="${g?1:0}"><svg class="px" viewBox="0 0 8 10">${bean(s.c,has?(g?"gold":""):"lock")}</svg>${has?(g?"金の"+s.b:s.b):"？？？"}<small>${isOpen(s)||has?s.n:"未踏の地"}</small></button>`};
+  const grp=[["S","G"],["A"],["B"],["C"]];
+  $("dexBody").innerHTML=grp.map(rs=>{const L=ST.filter(s=>rs.includes(s.ro));const got=L.reduce((t,s)=>t+(S.bn[s.id]?1:0)+(S.bn[s.id+"g"]?1:0),0);const R=ROUTES[rs[0]];
+    return `<p class="dexh" style="--rc:${R.c}"><span>${rs.length>1?"出発の地＆ゴール":R.n}</span><span>${got}/${L.length*2}</span></p><div class="dex">${L.map(s=>card(s,false)).join("")}</div><p class="gl">ゴールド豆</p><div class="dex">${L.map(s=>card(s,true)).join("")}</div>`}).join("");
+  document.querySelectorAll("#vDex .card").forEach(b=>b.onclick=()=>{const s=SM[b.dataset.id],g=b.dataset.g==="1",has=S.bn[s.id+(g?"g":"")];
+    if(has)modal(`${g?"ゴールド ":""}${s.n}「${s.b}」\n${s.d}\n入手日：${dkey(new Date(has))}`,null,bean(s.c,g?"gold":""));
+    else modal(g?`${isOpen(s)?s.n:"この国"}のステージで全問正解すると手に入ります。`:`${isOpen(s)?s.n+"のステージ":"まだ見ぬ国（"+ROUTES[s.ro].n+"）"}をクリアすると手に入ります。`,null,bean("","lock"))});
+}
+
+/* ---------- analysis ---------- */
+function subjStats(){return Object.keys(SUBJ).map(k=>{let a=0,c=0,u=0,seen=0;const qs=Q.filter(q=>q.s===k);qs.forEach(q=>{const s=S.qs[q.id];if(s){a+=s.a;c+=s.c;u+=s.u||0;seen++}});return{k,a,c,u,seen,tot:qs.length}})}
+function fmtStats(t){let a=0,c=0,u=0;Q.filter(q=>q.t===t).forEach(q=>{const s=S.qs[q.id];if(s){a+=s.a;c+=s.c;u+=s.u||0}});return{a,c,u}}
+const stack=x=>`<div class="stk">${x.a?`<i style="width:${x.c/x.a*100}%;background:var(--ok)"></i><i style="width:${(x.a-x.c-x.u)/x.a*100}%;background:var(--ng)"></i><i style="width:${x.u/x.a*100}%;background:var(--sub)"></i>`:""}</div>`;
+function renderStats(){
+  const all=Object.entries(S.qs).filter(([k])=>QM[k]);
+  const A=all.reduce((t,[,s])=>t+s.a,0),C=all.reduce((t,[,s])=>t+s.c,0),U=all.reduce((t,[,s])=>t+(s.u||0),0);
+  let st=0;const d=new Date();if(!S.days[today()])d.setDate(d.getDate()-1);
+  while(S.days[dkey(d)]){st++;d.setDate(d.getDate()-1)}
+  $("stTiles").innerHTML=[["総回答数",A],["正答率",pct(C,A)+"%"],["わからない率",pct(U,A)+"%"],["連続学習",st+"日"]].map(([l,v])=>`<div class="box tile"><small>${l}</small><span>${v}</span></div>`).join("");
+  const sub=subjStats(),tried=sub.filter(x=>x.a>0).sort((a,b)=>a.c/a.a-b.c/b.a),untried=sub.filter(x=>x.a===0);
+  const ins=[];
+  if(A<5)ins.push("まだデータが少なめです。まずはステージを2〜3か国進めると、苦手の傾向が見えてきます。");
+  else{
+    const w=tried[0];ins.push(`いちばんの苦手は<b>${SUBJ[w.k]}</b>（正答率${pct(w.c,w.a)}%）。`);
+    const uk=tried.filter(x=>x.a>=3).sort((a,b)=>b.u/b.a-a.u/a.a)[0];
+    if(uk&&uk.u/uk.a>=.25)ins.push(`<b>${SHORT[uk.k]}</b>は「わからない」が${pct(uk.u,uk.a)}%。知識が抜けているので、テキストで該当範囲を読み直すのが近道です。`);
+    const mk=tried.filter(x=>x.a>=3).sort((a,b)=>(b.a-b.c-b.u)/b.a-(a.a-a.c-a.u)/a.a)[0];
+    if(mk&&(mk.a-mk.c-mk.u)/mk.a>=.3)ins.push(`<b>${SHORT[mk.k]}</b>はミスが多め。うろ覚えやひっかけに注意して、数字や「原則／例外」を整理しましょう。`);
+    const tf=fmtStats("tf"),mc=fmtStats("mc");
+    if(tf.a>=3&&mc.a>=3){const df=pct(tf.c,tf.a)-pct(mc.c,mc.a);if(Math.abs(df)>=10)ins.push(df>0?"形式では<b>穴埋め四択</b>が弱め。数字・期間の暗記を固めましょう。":"形式では<b>○×</b>が弱め。文末の言い回しまで丁寧に読みましょう。")}
+    if(untried.length)ins.push(`まだ手をつけていない科目：${untried.map(x=>SHORT[x.k]).join("・")}`);
+  }
+  $("stInsight").innerHTML=ins.map(t=>`<p>${t}</p>`).join("");
+  $("stSubj").innerHTML=[...tried,...untried].map(x=>`<div class="sr"><span>${SHORT[x.k]}</span>${stack(x)}<span class="num">${x.a?pct(x.c,x.a)+"%":"--"}</span><em>${x.a?`正解${x.c}・ミス${x.a-x.c-x.u}・わからない${x.u} ・ `:""}${x.seen}/${x.tot}問に挑戦</em></div>`).join("");
+  $("stFmt").innerHTML=[["tf","○×"],["mc","四択"]].map(([t,l])=>{const x=fmtStats(t);return `<div class="sr"><span>${l}</span>${stack(x)}<span class="num">${x.a?pct(x.c,x.a)+"%":"--"}</span><em>正解${x.c}・ミス${x.a-x.c-x.u}・わからない${x.u}</em></div>`}).join("");
+  const worst=all.filter(([,s])=>s.a-s.c>0).sort((a,b)=>(b[1].a-b[1].c)-(a[1].a-a[1].c)||a[1].c/a[1].a-b[1].c/b[1].a).slice(0,5);
+  $("stWorst").innerHTML=worst.length?worst.map(([k,s])=>{const q=QM[k];return `<div class="wq"><small>${SHORT[q.s]} ・ ミス${s.a-s.c-(s.u||0)}回・わからない${s.u||0}回 / ${s.a}回中</small>${q.q.replace("＿","【　】")}<details><summary>答えと解説</summary><p style="margin:4px 0 0">${q.t==="tf"?(q.a?"○":"×"):q.o[q.a]} — ${q.e}</p></details></div>`}).join(""):'<p class="empty">まだ間違えた問題はありません。</p>';
+  const dd=[];for(let i=13;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);dd.push([dkey(x),(S.days[dkey(x)]||{a:0}).a,x])}
+  const mx=Math.max(10,...dd.map(x=>x[1]));
+  $("stDays").innerHTML=dd.map(([k,n])=>`<div title="${k}: ${n}問"><i style="height:${Math.round(n/mx*100)}%"></i></div>`).join("");
+  $("dFrom").textContent=(dd[0][2].getMonth()+1)+"/"+dd[0][2].getDate();
+}
+
+/* ---------- ask Claude ---------- */
+let ASK=null,CH=null;
+(async()=>{try{if(window.claude&&claude.use){ASK=await claude.use("sample");if(ASK&&CH)$("askBtn").classList.remove("hide")}}catch(e){}})();
+function chatReset(q,mine,r){
+  chatStop();
+  const ans=q.t==="tf"?(q.a?"○（正しい）":"×（誤り）"):q.o[q.a];
+  const ctx=`あなたは社会保険労務士試験の受験生を支える、やさしく的確な講師です。次の問題について受験生から質問が来ます。
+【科目】${SUBJ[q.s]}
+【形式】${q.t==="tf"?"○×問題":"穴埋め四択（＿が空欄）"}
+【問題文】${q.q}${q.t==="mc"?"\n【選択肢】"+q.o.join(" / "):""}
+【正解】${ans}
+【受験生の回答】${mine}（${r==="ok"?"正解":r==="un"?"わからないを選択":"不正解"}）
+【アプリの解説】${q.e}
+
+答え方のルール：日本語で、要点から先に、300字程度まで。見出しや**などの記号は使わず普通の文章で（箇条書きは「・」で可）。根拠条文がわかれば示す。法改正の時期や細かい数字に自信がないときは、そう伝えて公式資料での確認をすすめる。試験対策として、ひっかけポイントや覚え方も役立つなら添える。`;
+  CH={ctx,msgs:[],ctl:null,busy:false};
+  $("chatLog").innerHTML="";$("chatIn").value="";$("chat").classList.add("hide");
+  $("askBtn").classList.toggle("hide",!ASK);
+}
+function chatStop(){if(CH&&CH.ctl)CH.ctl.abort();if(CH)CH.busy=false}
+const clean=t=>t.replace(/\*\*|__/g,"").replace(/^#{1,6}\s*/gm,"").replace(/^[-*]\s+/gm,"・");
+function bubble(cls,t){const d=document.createElement("div");d.className="m "+cls;d.textContent=t;$("chatLog").appendChild(d);return d}
+async function ask(text){
+  text=text.trim();if(!text||!CH||CH.busy||!ASK)return;
+  const me=CH;me.busy=true;$("chatSend").disabled=true;
+  bubble("u",text);$("chatIn").value="";
+  me.msgs.push({role:"user",content:me.msgs.length?text:me.ctx+"\n\n【質問】"+text});
+  const out=bubble("a","考え中…");out.scrollIntoView({block:"nearest"});
+  me.ctl=new AbortController();
+  try{
+    const res=await ASK(me.msgs,{cache:false,signal:me.ctl.signal,onText:({text})=>{if(CH===me)out.textContent=clean(text)}});
+    const t=clean(res.text||"");out.textContent=t+(res.truncated?"…（途中で切れました）":"");
+    me.msgs.push({role:"assistant",content:res.text||""});
+  }catch(e){
+    if(CH!==me)return;
+    me.msgs.pop();out.classList.add("err");
+    if(e&&e.code==="not_granted"){out.textContent="質問機能が許可されていないため使えません。";$("askBtn").classList.add("hide")}
+    else if(e&&e.code==="rate_limited")out.textContent="質問が集中しています。少し時間をおいてもう一度どうぞ。";
+    else if(e&&e.name==="AbortError")out.textContent="中断しました。";
+    else out.textContent="うまく答えを受け取れませんでした。もう一度送ってみてください。";
+  }
+  if(CH===me){me.busy=false;$("chatSend").disabled=false}
+}
+$("askBtn").onclick=()=>{$("askBtn").classList.add("hide");$("chat").classList.remove("hide");$("chatIn").focus()};
+$("chatForm").addEventListener("submit",e=>{e.preventDefault();ask($("chatIn").value)});
+$("chatIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();ask($("chatIn").value)}});
+$("chips").querySelectorAll("button").forEach(b=>b.onclick=()=>ask(b.textContent==="もっと詳しく"?"この論点をもう少し詳しく教えて":b.textContent));
+
+/* ---------- misc ---------- */
+let mCb=null;
+function modal(t,cb,pic){$("mText").textContent="";t.split("\n").forEach((l,i)=>{if(i)$("mText").appendChild(document.createElement("br"));$("mText").appendChild(document.createTextNode(l))});$("mPic").innerHTML=pic?`<svg class="px" viewBox="0 0 8 10">${pic}</svg>`:"";mCb=cb||null;$("mNo").classList.toggle("hide",!cb);$("mBtns").style.gridTemplateColumns=cb?"":"1fr";$("modal").classList.remove("hide")}
+$("mNo").onclick=()=>$("modal").classList.add("hide");
+$("mYes").onclick=()=>{$("modal").classList.add("hide");if(mCb)mCb()};
+$("sndBtn").onclick=()=>{S.snd=!S.snd;if(!S.snd&&ac){try{ac.suspend()}catch(e){}}else if(ac){try{ac.resume()}catch(e){}}save();refresh();if(S.snd)tone([880,1320])};
+$("resetBtn").onclick=()=>modal("CP・豆・ステージ・回答履歴をすべて消してリセットします。元に戻せません。よろしいですか？",()=>{const snd=S.snd;S=fresh();S.snd=snd;save();refresh()});
+refresh();
+}
+</script>
+</body>
+</html>
