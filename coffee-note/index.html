@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3a2116">
+<title>コーヒーノート</title>
+<meta name="description" content="飲んだコーヒーを記録して、自分の好みや味の言葉を育てていくWebアプリ。産地の地図、品種の家系図、ドリップレシピとタイマー付き。登録不要・ブラウザだけで動きます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="丁寧な生活">
+<meta property="og:title" content="コーヒーノート">
+<meta property="og:description" content="飲んだコーヒーを記録して、自分の好みや味の言葉を育てていくWebアプリ。産地の地図、品種の家系図、ドリップレシピとタイマー付き。登録不要・ブラウザだけで動きます。">
+<meta property="og:url" content="https://yuya0421.github.io/yuya0421.github.op/coffee-note/">
+<meta property="og:image" content="https://yuya0421.github.io/yuya0421.github.op/coffee-note/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a personal tasting notebook used one-handed at a café
+   IDEA a roaster's cupping card and a coffee-belt passport: each cup fills in the map
+   PICTURE the coffee-belt map, producing countries filled by cups drunk, roast-coloured
+   COLOUR espresso-brown band, white ground, coffee-cherry red accent, roast ramp for the map
+   TYPE Zen Kaku Gothic New, 900 for titles and figures, 400/500 for text
+   LAYOUT phone: brown band, one view at a time, bottom tab bar; laptop: tabs in the band, wider panels */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15100c);--ink:light-dark(#22160f,#f2e9e1);--mut:light-dark(#76665b,#b2a396);--line:light-dark(#e9ded5,#3a2c23);--panel:light-dark(#f8f3ef,#1f1712);--band:light-dark(#3a2116,#2a1810);--sel:light-dark(#b9601a,#f2a24e);--selInk:light-dark(#ffffff,#1c1009);--cherry:light-dark(#d2233b,#ff6075);--land:light-dark(#ebe6e2,#2a221d);--belt:light-dark(#d6d2cf,#3a3532);--m1:light-dark(#efbf86,#6e4528);--m2:light-dark(#d9a46d,#86573a);--m3:light-dark(#b6773f,#b07a4e);--m4:light-dark(#874c22,#d6a16f);--m5:light-dark(#4b2812,#f5cf9f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--band);color:#fff;padding:max(18px,env(safe-area-inset-top)) max(5vw,16px) 18px}
+.hd{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:end;gap:12px 28px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:900;flex:1 1 auto}
+.stats{display:flex;gap:22px}
+.stat b{display:block;font-size:28px;line-height:1;font-weight:900}
+.stat span{font-size:13px;opacity:.8}
+.home{flex-basis:100%;color:#ffffffb0;font-size:13px;text-decoration:none;margin-bottom:-6px}.home:hover{color:#fff;text-decoration:underline}
+nav{display:flex;background:var(--band);border-top:1px solid #ffffff22;position:fixed;left:0;right:0;bottom:0;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;color:#ffffffb0;text-decoration:none;padding:12px 4px 13px;font-weight:700;font-size:15px;min-height:52px}
+nav a[aria-current=page]{color:#fff;box-shadow:inset 0 3px 0 var(--cherry)}
+main{max-width:1100px;margin:0 auto;padding:18px max(5vw,16px) 110px}
+.status{font-size:13px;color:var(--mut);margin:0 0 12px}
+.status.warn{color:var(--cherry)}
+section[hidden]{display:none}
+h2{font-size:24px;line-height:1.1;margin:4px 0 14px;font-weight:900}
+.form{display:grid;gap:18px;max-width:640px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+label,.lab{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.req{color:var(--cherry);margin-left:4px}
+.opt{color:var(--mut);font-weight:400;font-size:13px;margin-left:6px}
+input,select,textarea{width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);min-height:46px}
+textarea{resize:vertical;min-height:64px}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--cherry) 45%,transparent);outline-offset:1px}
+.err{border-color:var(--cherry)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:500;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--selInk);font-weight:700}
+.chips button[aria-pressed=true]::before{content:"✓ "}
+.stars{display:flex;gap:4px}
+.stars button{width:48px;height:48px;border:0;background:none;font-size:34px;line-height:1;color:var(--line);cursor:pointer;padding:0}
+.stars button.on{color:var(--cherry)}
+.stars button.pop{animation:pop .25s}
+@keyframes pop{50%{transform:scale(1.25)}}
+@media(prefers-reduced-motion:reduce){.stars button.pop{animation:none}}
+.again button{min-width:64px;font-size:18px}
+.key{border:2px solid var(--sel);border-radius:16px;padding:14px 14px 16px;margin:0;display:grid;gap:18px;background:color-mix(in srgb,var(--sel) 7%,var(--bg))}
+.key legend{font-weight:900;font-size:17px;padding:0 6px}
+.key legend .opt{display:block;margin:0;font-size:12px}
+.fsel{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;min-height:20px}
+.fsel .hint{font-size:13px;color:var(--mut)}
+.fsel button{min-height:36px;padding:4px 10px 4px 12px;border-radius:999px;border:0;background:var(--g);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.fsel button::after{content:"×";margin-left:6px;opacity:.75}
+.ftabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.ftabs button{flex:none;min-height:40px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px}
+.ftabs button i{width:10px;height:10px;border-radius:50%;background:var(--g)}
+.ftabs button[aria-selected=true]{border-color:var(--g);background:color-mix(in srgb,var(--g) 14%,var(--bg))}
+.fwords{margin:8px 0 10px;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--g) 9%,var(--bg))}
+.fwords button{min-height:40px;font-size:15px}
+.fwords button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
+.tag.ftag{color:#fff;background:var(--g);border-color:var(--g)}
+.rhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.rhead .lab{margin:0}
+.rname{font-weight:700;color:var(--cherry);flex:1}
+.unk{min-height:36px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-size:14px;cursor:pointer}
+.unk[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--selInk);font-weight:700}
+.roast{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.roast button{height:48px;border:1px solid #ffffff26;border-radius:8px;background:var(--c);cursor:pointer;padding:0;transition:transform .15s}
+.roast button[aria-pressed=true]{outline:3px solid var(--cherry);outline-offset:2px;transform:translateY(-3px)}
+.roast button:first-child{border-radius:14px 8px 8px 14px}.roast button:last-child{border-radius:8px 14px 14px 8px}
+.rgrp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px;font-size:13px;color:var(--mut);text-align:center}
+.rgrp span{border-top:2px solid var(--line);padding-top:2px}
+@media(prefers-reduced-motion:reduce){.roast button{transition:none}}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+details .form{margin-top:10px}
+.bar{position:sticky;bottom:64px;display:flex;gap:10px;padding:10px 0;background:linear-gradient(transparent,var(--bg) 30%)}
+.btn{min-height:50px;padding:0 22px;border-radius:12px;border:0;font-weight:700;font-size:17px;cursor:pointer}
+.pri{background:var(--cherry);color:#fff;flex:1}
+.sec{background:var(--panel);border:1.5px solid var(--line)}
+.del{background:none;color:var(--cherry);border:1.5px solid currentColor}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}
+.filters input{grid-column:1/-1}
+.list{display:grid;gap:12px}
+@media(min-width:760px){.list{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg);text-align:left;cursor:pointer;width:100%}
+.card:hover{border-color:var(--mut)}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mut)}
+.meta .st{color:var(--cherry);white-space:nowrap;font-size:15px}
+.card h3{font-size:20px;margin:4px 0 6px;line-height:1.25;font-weight:900}
+.card h3 small{font-size:15px;font-weight:500;color:var(--mut)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tag{font-size:13px;padding:2px 9px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.ag{font-weight:700}
+.tn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;font-size:14px;border-top:1px dashed var(--line);padding-top:8px}
+.tn b{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.empty{padding:28px 18px;border:1.5px dashed var(--line);border-radius:14px;text-align:center;color:var(--mut)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.vtree{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1.5px solid var(--line);border-radius:16px;background:var(--panel);padding:6px 0;margin-bottom:12px}
+#vsvg{display:block;margin:0 auto}
+#vsvg text{font-family:inherit;dominant-baseline:central;text-anchor:middle}
+#vsvg .vt{font-size:14px;font-weight:700;fill:var(--ink)}
+#vsvg .vs{font-size:12px;fill:var(--mut)}
+#vsvg .vn rect{fill:var(--bg);stroke:var(--line);stroke-width:1}
+#vsvg .vn.sp rect{fill:color-mix(in srgb,#2f7d86 12%,var(--bg));stroke:#2f7d86}
+#vsvg .vn.x rect{stroke-dasharray:4 3}
+#vsvg .vn.on rect{fill:color-mix(in srgb,var(--sel) 18%,var(--bg));stroke:var(--sel);stroke-width:2}
+#vsvg .vn.on .vs{fill:var(--ink)}
+#vsvg .vn.hit{cursor:pointer}
+#vsvg .vn.sel rect{stroke:var(--cherry);stroke-width:3}
+#vsvg .ve{fill:none;stroke:var(--mut);stroke-width:1.2}
+.mapwrap{display:grid;gap:18px}
+.chat{display:grid;gap:10px;margin:14px 0;max-width:760px}
+.msg{padding:12px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.65;max-width:92%}
+.msg.u{justify-self:end;background:var(--sel);color:var(--selInk)}
+.msg.a{justify-self:start;background:var(--panel);border:1.5px solid var(--line)}
+.msg.a.wait{color:var(--mut)}
+.msg.err{border-color:var(--cherry);color:var(--cherry)}
+.cform{display:grid;gap:8px;max-width:760px;position:sticky;bottom:64px;background:var(--bg);padding:8px 0}
+.cbtns{display:flex;gap:8px;flex-wrap:wrap}.cbtns .btn{min-height:44px;font-size:15px;padding:0 16px;flex:none}
+@media(min-width:900px){.cform{bottom:0}}
+.rcp{display:grid;gap:18px;margin-bottom:16px}
+@media(min-width:860px){.rcp{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+.rctl{display:grid;gap:14px}
+.rsum{border:2px solid var(--sel);border-radius:16px;padding:16px;background:color-mix(in srgb,var(--sel) 8%,var(--bg))}
+.rsum .big{font-size:clamp(28px,7vw,40px);font-weight:900;line-height:1.1}
+.rsum .big small{font-size:18px;font-weight:700;color:var(--mut)}
+.rsum dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:12px 0 0;font-size:15px}
+.rsum dt{color:var(--mut)}.rsum dd{margin:0;font-weight:700}
+.rtimer{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;align-items:center;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px;background:var(--panel);position:sticky;top:0;z-index:3}
+.rclock{font-size:clamp(40px,11vw,56px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1;grid-row:span 2}
+.rnext{font-size:15px;font-weight:700}
+.rbtns{display:flex;gap:8px}.rbtns .btn{min-height:44px;padding:0 16px;font-size:15px;flex:none}
+.rtab{width:100%;border-collapse:collapse;font-size:15px}
+.rtab th{text-align:left;color:var(--mut);font-weight:500;font-size:13px;padding:6px 8px;border-bottom:1.5px solid var(--line)}
+.rtab td{padding:10px 8px;border-bottom:1px solid var(--line)}
+.rtab td:nth-child(-n+3){white-space:nowrap;font-variant-numeric:tabular-nums}
+.rtab td:nth-child(3){font-weight:900;font-size:18px}
+.rtab tr.now td{background:color-mix(in srgb,var(--sel) 18%,var(--bg))}
+.rtab tr.done td{color:var(--mut)}
+.rtips{padding-left:1.2em;display:grid;gap:6px;font-size:15px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){nav a{font-size:12.5px;padding:12px 0 13px}}
+#v-level{font-family:"DotGothic16","Zen Kaku Gothic New",monospace}
+.px{--pb:#24150e;--pi:#f7e9cc;--pa:#f0a63a;--pg:#7bd36c;--pr:#ff5a6e;--pm:#a9927a;position:relative;background:var(--pb);color:var(--pi);border:4px solid var(--pi);box-shadow:0 0 0 4px var(--pb),6px 6px 0 4px rgba(0,0,0,.28);padding:16px;margin:8px 4px 20px}
+.pxh{font-size:17px;font-weight:400;margin:0 0 12px;color:var(--pa);letter-spacing:.04em}
+.pxh span{color:var(--pm);font-size:14px}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.sprite{width:128px;height:128px;image-rendering:pixelated;animation:bob 1.2s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.sprite{animation:none}}
+.lvno{font-size:clamp(34px,8vw,48px);line-height:1;color:var(--pa)}
+.lvtitle{font-size:18px;margin:6px 0 12px}
+.xpbar{height:20px;border:3px solid var(--pi);background:#3a2418;padding:2px}
+.xpfill{height:100%;background:repeating-linear-gradient(90deg,var(--pg) 0 10px,transparent 10px 12px);width:0}
+.xptext{font-size:14px;margin-top:6px;color:var(--pm)}
+.lvup{position:absolute;right:12px;top:-14px;background:var(--pr);color:#fff;padding:4px 10px;font-size:16px;border:3px solid var(--pi);animation:blink .5s steps(2) 6}
+@keyframes blink{50%{opacity:0}}
+.pxgrid{display:grid;gap:0 16px}
+@media(min-width:760px){.pxgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.st{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:9px;font-size:15px}
+.st .b{height:14px;border:2px solid var(--pi);padding:1px}
+.st .b i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--pa) 0 6px,transparent 6px 8px)}
+.st .v{white-space:nowrap;color:var(--pm);font-size:13px}
+.quests{margin:0;padding-left:1.4em;display:grid;gap:10px;font-size:15px}
+.quests li::marker{color:var(--pa)}
+.quests small{display:block;color:var(--pm);font-size:13px}
+.dexg{margin-bottom:12px}
+.dexg b{display:block;font-weight:400;font-size:14px;margin-bottom:6px}
+.dexg b i{display:inline-block;width:10px;height:10px;background:var(--g);margin-right:6px}
+.dexw{display:flex;flex-wrap:wrap;gap:6px}
+.dw{font-size:14px;padding:4px 8px;border:2px solid var(--g);background:color-mix(in srgb,var(--g) 30%,var(--pb))}
+.dw small{color:var(--pi);opacity:.75;margin-left:4px}
+.dw.lk{border-color:#5a4535;background:none;color:#6e5946}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bd{border:2px solid var(--pa);padding:8px;font-size:14px}
+.bd b{display:block;font-weight:400;color:var(--pa)}
+.bd small{color:var(--pm);font-size:13px}
+.bd.lk{border-color:#5a4535;color:#6e5946}.bd.lk b{color:#6e5946}
+.xplist{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;font-size:14px}
+.xplist span:nth-child(even){text-align:right;color:var(--pa);white-space:nowrap}
+@media(max-width:600px){.sprite{width:96px;height:96px}.hero{gap:12px}.px{padding:12px}}
+@media(min-width:900px){.mapwrap{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}}
+.mapbox{border-radius:16px;background:var(--panel);padding:10px;border:1.5px solid var(--line)}
+#map{display:block;width:100%;height:auto}
+#map path{fill:var(--land);stroke:var(--bg);stroke-width:.6;vector-effect:non-scaling-stroke}
+#map path.belt{fill:var(--belt)}
+#map path.k1,#map circle.k1{fill:var(--m1)}#map path.k2,#map circle.k2{fill:var(--m2)}#map path.k3,#map circle.k3{fill:var(--m3)}#map path.k4,#map circle.k4{fill:var(--m4)}#map path.k5,#map circle.k5{fill:var(--m5)}
+#map .hit{cursor:pointer}
+#map .sel{stroke:var(--cherry);stroke-width:2.5}
+#map circle{stroke:var(--bg);stroke-width:1.5;vector-effect:non-scaling-stroke}
+#map circle.rd{fill:var(--cherry);stroke:#fff;stroke-width:1.5}
+#map circle.rd.on{stroke:var(--ink);stroke-width:2.5}
+#map circle.rd{pointer-events:none}
+.views{margin:0 0 10px}
+.views{gap:6px}
+.views button{min-height:40px;padding:6px 12px;font-size:14px}
+@media(max-width:600px){.mapbox{margin-inline:-10px;padding:8px 6px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:10px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.info{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);font-size:15px}
+.info b{font-size:18px}
+.rank{display:grid;gap:14px}
+.rk{display:grid;grid-template-columns:minmax(6.5em,auto) minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.rk .nm{font-weight:700}
+.rk .tr{height:14px;border-radius:7px;background:var(--panel)}
+.rk .fl{height:100%;border-radius:7px;background:var(--m4)}
+.rk .n{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14px}
+.rk .rg{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+h3.sub{font-size:17px;margin:22px 0 10px}
+.todo{display:flex;flex-wrap:wrap;gap:6px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;z-index:9;max-width:calc(100% - 32px);font-size:15px}
+#toast[hidden]{display:none}
+#toast button{background:none;border:0;color:var(--cherry);font-weight:700;min-height:36px;cursor:pointer}
+#csvbox{width:100%;min-height:120px;font-size:13px;margin-top:10px}
+@media(min-width:900px){
+nav{position:static;max-width:1100px;margin:14px auto 0;background:none;border:0;padding:0;justify-content:flex-start;gap:6px}
+header nav a{flex:none;padding:8px 18px;border-radius:999px;min-height:40px;font-size:15px}
+header nav a[aria-current=page]{background:#ffffff1f;box-shadow:none}
+main{padding-bottom:60px}
+.bar{bottom:0}
+#toast{bottom:24px}}
+</style>
+</head>
+<body>
+<header>
+<div class="hd">
+<a class="home" href="../">◀ 丁寧な生活</a>
+<h1>コーヒーノート</h1>
+<div class="stats" aria-live="polite">
+<div class="stat"><b id="sCups">0</b><span>杯</span></div>
+<div class="stat"><b id="sCountries">0</b><span>か国</span></div>
+<div class="stat"><b id="sRegions">0</b><span>地域</span></div>
+</div>
+</div>
+<nav id="nav">
+<a href="#log" data-v="log">記録</a>
+<a href="#notes" data-v="notes">ノート</a>
+<a href="#map" data-v="map">地図</a>
+<a href="#variety" data-v="variety">品種</a>
+<a href="#level" data-v="level">レベル</a>
+<a href="#recipe" data-v="recipe">レシピ</a>
+</nav>
+</header>
+<main>
+<p class="status" id="status">読み込み中…</p>
+
+<section id="v-log">
+<h2 id="formTitle">今日の1杯</h2>
+<form id="f" class="form" novalidate>
+<div class="row2">
+<div><label for="fDate">日付</label><input type="date" id="fDate"></div>
+<div><label for="fCountry">国<span class="req">*</span></label><select id="fCountry"></select></div>
+</div>
+<fieldset class="key"><legend>味を左右する3つ<span class="opt">メニューになければお店に聞いてみる</span></legend>
+<div><span class="lab">精製方法</span><div class="chips" id="cProcess"></div><input id="fProcDetail" style="margin-top:8px" autocomplete="off" placeholder="精製の詳細（任意）例：パイナップルハニー" aria-label="精製の詳細"></div>
+<div><div class="rhead"><span class="lab">焙煎度</span><span class="rname" id="roastLab">未選択</span><button type="button" class="unk" id="roastUnk" aria-pressed="false">不明</button></div>
+<div class="roast" id="cRoast" role="group" aria-label="焙煎度"></div>
+<div class="rgrp"><span>浅煎り</span><span>中煎り</span><span>中深煎り</span><span>深煎り</span></div></div>
+<div><label for="fVariety">品種</label><input id="fVariety" list="dlVariety" autocomplete="off" placeholder="例：ブルボン、ゲイシャ"></div>
+</fieldset>
+<div><label for="fShopNotes">お店の表現</label><textarea id="fShopNotes" rows="2" placeholder="例：オレンジ、ミルクチョコ、なめらか"></textarea></div>
+<div><label for="fMy">自分の感想</label>
+<div class="fsel" id="fSel" aria-live="polite"></div>
+<div class="ftabs" id="fTabs" role="tablist" aria-label="味のグループ"></div>
+<div class="fwords chips" id="fWords"></div>
+<textarea id="fMy" rows="2" placeholder="ひとこと（例：冷めると甘くなる）"></textarea></div>
+<div class="row2">
+<div><span class="lab">好き度</span><div class="stars" id="cStars"></div></div>
+<div><span class="lab">また飲みたい？</span><div class="chips again" id="cAgain"></div></div>
+</div>
+<div class="row2">
+<div><label for="fShop">お店・ロースター</label><input id="fShop" list="dlShop" placeholder="例：〇〇珈琲" autocomplete="off"></div>
+<div><label for="fRegion">地域</label><input id="fRegion" list="dlRegion" placeholder="例：ナリーニョ" autocomplete="off"></div>
+</div>
+<div class="row2">
+<div><label for="fGrade">グレード</label><input id="fGrade" list="dlGrade" autocomplete="off" placeholder="例：SHB"></div>
+<div></div>
+</div>
+<details id="more">
+<summary>もっと書く（農園・飲み方・値段）</summary>
+<div class="form">
+<div class="row2"><div><label for="fFarm">農園・生産者</label><input id="fFarm" autocomplete="off"></div><div><label for="fAlt">標高</label><input id="fAlt" autocomplete="off" placeholder="例：1900-2100m"></div></div>
+<div><span class="lab">飲み方</span><div class="chips" id="cBrew"></div></div>
+<div><span class="lab">温度</span><div class="chips" id="cTemp"></div></div>
+<div><label for="fPrice">値段（円）</label><input id="fPrice" type="number" inputmode="numeric" min="0" step="10"></div>
+</div>
+</details>
+<div class="bar">
+<button type="submit" class="btn pri" id="bSave">記録する</button>
+<button type="button" class="btn sec" id="bCancel" hidden>やめる</button>
+<button type="button" class="btn del" id="bDel" hidden>削除</button>
+</div>
+</form>
+<datalist id="dlRegion"></datalist><datalist id="dlShop"></datalist>
+<datalist id="dlGrade"><option value="SHB"><option value="SHG"><option value="HB"><option value="スプレモ"><option value="エクセルソ"><option value="AA"><option value="AB"><option value="PB（ピーベリー）"><option value="G1"><option value="G2"><option value="G3"><option value="G4"><option value="No.2"><option value="スクリーン18"><option value="マイクロロット"></datalist>
+<datalist id="dlVariety"><option value="ゲイシャ"><option value="ブルボン"><option value="カトゥーラ"><option value="カトゥアイ"><option value="ティピカ"><option value="パカマラ"><option value="SL28"><option value="SL34"><option value="カスティージョ"><option value="エチオピア在来種"><option value="ピンクブルボン"><option value="シドラ"></datalist>
+</section>
+
+<section id="v-notes" hidden>
+<h2>ノート</h2>
+<div class="filters">
+<select id="nCountry" aria-label="国で絞り込む"></select>
+<select id="nSort" aria-label="並べ替え"><option value="new">新しい順</option><option value="star">好き度が高い順</option><option value="again">また飲みたい順</option></select>
+<input id="nQ" type="search" placeholder="お店・地域・感想で検索" aria-label="検索">
+<div class="chips" style="grid-column:1/-1"><button type="button" id="nHide" aria-pressed="true">お店の名前を隠す</button></div>
+</div>
+<div class="list" id="list"></div>
+<div class="tools"><button class="btn sec" id="bExport" type="button">記録を書き出す（JSON）</button><button class="btn sec" id="bImport" type="button">記録を読み込む</button><input type="file" id="fImport" accept="application/json,.json" hidden><button class="btn sec" id="bCsv" type="button">CSVでコピー</button><span id="csvMsg" class="status"></span></div>
+<textarea id="csvbox" hidden readonly aria-label="CSV"></textarea>
+</section>
+
+<section id="v-map" hidden>
+<h2 id="mapTitle">飲んだ産地</h2>
+<div class="mapwrap">
+<div>
+<div class="mapbox">
+<div class="chips views" id="cView"></div>
+<svg id="map" role="img" aria-label="飲んだ国の地図"></svg>
+<div class="legend"><span><i style="background:var(--belt)"></i>まだ飲んでいない産地</span><span><i style="background:var(--cherry);border-radius:50%;border:2px solid #fff"></i>飲んだ地域</span><span><i style="background:var(--m1)"></i><i style="background:var(--m2)"></i><i style="background:var(--m3)"></i><i style="background:var(--m4)"></i><i style="background:var(--m5)"></i>杯数 少→多</span></div>
+<div class="info" id="info">国をタップすると、その国で飲んだ記録が見られます。</div>
+</div>
+</div>
+<div>
+<h3 class="sub" style="margin-top:0">国・地域ランキング</h3>
+<div class="rank" id="rank"></div>
+<h3 class="sub">まだ飲んでいない主な産地</h3>
+<div class="todo" id="todo"></div>
+</div>
+</div>
+</section>
+
+<section id="v-recipe" hidden>
+<h2>ドリップのレシピ</h2>
+<div class="rcp">
+<div class="rctl">
+<div><span class="lab">豆の量</span><div class="chips" id="rDose"></div></div>
+<div><span class="lab">比率（豆：お湯）</span><div class="chips" id="rRatio"></div></div>
+<div><span class="lab">味の方向</span><div class="chips" id="rLean"></div></div>
+<div><span class="lab">焙煎度</span><div class="chips" id="rRoast"></div></div>
+</div>
+<div class="rsum" id="rSum"></div>
+</div>
+<div class="rtimer">
+<div class="rclock" id="rClock">0:00</div>
+<div class="rnext" id="rNext">スタートを押すと、注ぐタイミングを案内します</div>
+<div class="rbtns"><button type="button" class="btn pri" id="rStart">スタート</button><button type="button" class="btn sec" id="rReset">リセット</button></div>
+</div>
+<div class="scroll"><table class="rtab"><thead><tr><th>時間</th><th>注ぐ量</th><th>スケールの表示</th><th>ねらい</th></tr></thead><tbody id="rSteps"></tbody></table></div>
+<div class="tools"><button type="button" class="btn sec" id="rToNote">このレシピを記録の感想に入れる</button></div>
+<h3 class="sub">味がずれたときは</h3>
+<ul class="rtips">
+<li><b>酸っぱい・薄い</b>：挽き目を少し細かく、お湯の温度を上げる</li>
+<li><b>苦い・渋い</b>：挽き目を少し粗く、温度を下げる、最後の注ぎを早めに切り上げる</li>
+<li><b>甘さを感じたい</b>：「甘さ寄り」にして、少し冷めてからも味を見る</li>
+<li>スケールの表示は、ドリッパーとサーバーを載せて0にしたときの合計の重さです（お湯1ml＝1g）。</li>
+</ul>
+</section>
+
+<section id="v-level" hidden>
+<div class="px hero">
+<svg id="lvSprite" class="sprite" viewBox="0 0 16 16" width="128" height="128" shape-rendering="crispEdges" role="img" aria-label="コーヒーカップのキャラクター"></svg>
+<div class="hinfo">
+<div class="lvno" id="lvNo">Lv 1</div>
+<div class="lvtitle" id="lvTitle">まめの たまご</div>
+<div class="xpbar" aria-hidden="true"><div class="xpfill" id="lvFill"></div></div>
+<div class="xptext" id="lvXp">0 EXP</div>
+</div>
+<div class="lvup" id="lvUp" hidden>LEVEL UP!</div>
+</div>
+<div class="pxgrid">
+<div class="px"><h3 class="pxh">ステータス</h3><div id="lvStats"></div></div>
+<div class="px"><h3 class="pxh">つぎの クエスト</h3><ol class="quests" id="lvQuests"></ol></div>
+</div>
+<div class="px"><h3 class="pxh">ことば ずかん <span id="lvDexCount"></span></h3><div id="lvDex"></div></div>
+<div class="px"><h3 class="pxh">じっせき <span id="lvBadgeCount"></span></h3><div class="badges" id="lvBadges"></div></div>
+<div class="px"><h3 class="pxh">けいけんちの うちわけ</h3><div class="xplist" id="lvBreak"></div></div>
+</section>
+
+<section id="v-variety" hidden>
+<h2>品種の家系図</h2>
+<p class="status">オレンジの枠が飲んだ品種です。タップするとその品種の記録が見られます。スマホでは横にスクロールできます。</p>
+<div class="vtree scroll"><svg id="vsvg" width="680" height="650" viewBox="0 0 680 650" role="img" aria-label="コーヒー品種の家系図"></svg></div>
+<div class="info" id="vinfo">品種をタップすると、その品種で飲んだ記録が出ます。</div>
+<h3 class="sub">品種ごとの記録</h3>
+<div class="rank" id="vrank"></div>
+<p class="status" id="vother"></p>
+</section>
+</main>
+<div id="toast" hidden role="status"><span id="toastMsg"></span><button id="toastBtn" type="button" hidden>元に戻す</button></div>
+
+<script>
+{
+const C=[
+['170','コロンビア','中南米',['ナリーニョ','ウイラ','カウカ','トリマ','アンティオキア','サンタンデール','キンディオ','カルダス']],
+['076','ブラジル','中南米',['ミナスジェライス','セラード・ミネイロ','スル・デ・ミナス','モジアナ','マタス・デ・ミナス','バイーア','エスピリトサント']],
+['320','グアテマラ','中南米',['アンティグア','ウエウエテナンゴ','アカテナンゴ','アティトラン','コバン','フライハネス','サン・マルコス']],
+['188','コスタリカ','中南米',['タラス','ウエストバレー','セントラルバレー','トレスリオス','ブルンカ','オロシ']],
+['591','パナマ','中南米',['ボケテ','ボルカン','レナシミエント']],
+['340','ホンジュラス','中南米',['マルカラ','サンタバルバラ','コパン','インティブカ','オコテペケ','エル・パライソ']],
+['222','エルサルバドル','中南米',['サンタアナ','チャラテナンゴ','アウアチャパン','アパネカ']],
+['558','ニカラグア','中南米',['ヌエバ・セゴビア','ヒノテガ','マタガルパ']],
+['484','メキシコ','中南米',['チアパス','オアハカ','ベラクルス','プエブラ']],
+['604','ペルー','中南米',['カハマルカ','アマゾナス','フニン','クスコ','プーノ','サン・マルティン']],
+['068','ボリビア','中南米',['カラナビ','ユンガス']],
+['218','エクアドル','中南米',['ロハ','ピチンチャ','サモラ・チンチペ']],
+['388','ジャマイカ','中南米',['ブルーマウンテン']],
+['214','ドミニカ共和国','中南米',['バラオナ','ハラバコア']],
+['192','キューバ','中南米',[]],['332','ハイチ','中南米',[]],['630','プエルトリコ','中南米',[]],['862','ベネズエラ','中南米',[]],
+['231','エチオピア','アフリカ・中東',['イルガチェフェ','シダマ','グジ','ゲデオ','ハラー','リム','ジンマ','ベンチマジ','西アルシ・ネンセボ']],
+['404','ケニア','アフリカ・中東',['ニエリ','キリニャガ','エンブ','キアンブ','ムランガ','ナクル']],
+['834','タンザニア','アフリカ・中東',['キリマンジャロ','アルーシャ','ンベヤ','ムビンガ','ンゴロンゴロ']],
+['646','ルワンダ','アフリカ・中東',['ニャマシェケ','ルツィロ','フイエ','ギチュンビ']],
+['108','ブルンジ','アフリカ・中東',['カヤンザ','ンゴジ','キルンド']],
+['800','ウガンダ','アフリカ・中東',['エルゴン山','ルウェンゾリ']],
+['180','コンゴ民主共和国','アフリカ・中東',['南キヴ','北キヴ']],
+['454','マラウイ','アフリカ・中東',[]],['894','ザンビア','アフリカ・中東',[]],['716','ジンバブエ','アフリカ・中東',[]],['120','カメルーン','アフリカ・中東',[]],
+['887','イエメン','アフリカ・中東',['ハラズ','バニーマタル','ハイマ']],
+['360','インドネシア','アジア・太平洋',['アチェ','北スマトラ','トラジャ','ジャワ','バリ','フローレス']],
+['626','東ティモール','アジア・太平洋',['エルメラ','アイレウ']],
+['598','パプアニューギニア','アジア・太平洋',['東部高地','西部高地']],
+['704','ベトナム','アジア・太平洋',['ダラット','ダクラク']],
+['418','ラオス','アジア・太平洋',['ボラベン高原']],
+['764','タイ','アジア・太平洋',['チェンライ','チェンマイ']],
+['104','ミャンマー','アジア・太平洋',['シャン']],
+['156','中国','アジア・太平洋',['雲南']],
+['356','インド','アジア・太平洋',['チクマガルル','ケララ','タミル・ナードゥ']],
+['608','フィリピン','アジア・太平洋',['ベンゲット','ミンダナオ']],
+['158','台湾','アジア・太平洋',['阿里山']],
+['840','アメリカ（ハワイ）','アジア・太平洋',['コナ','カウ','マウイ','カウアイ']],
+['524','ネパール','アジア・太平洋',[]],
+['blend','ブレンド・複数国','その他',[]],['other','その他の国','その他',[]]];
+const CN=Object.fromEntries(C.map(c=>[c[0],c]));
+const MAJOR=['076','170','231','404','320','188','591','340','222','558','484','604','068','218','834','646','108','800','887','360','598','704','764','356','840','388','626','156'];
+const DOT_ONLY=new Set(['840']);
+const PROC=['ウォッシュト','ナチュラル','ハニー','スマトラ式','アナエロビック','インフューズド','その他','不明'];
+const ROAST=[['ライト','#d2ab74','浅煎り'],['シナモン','#b98549','浅煎り'],['ミディアム','#9c6532','中煎り'],['ハイ','#814e24','中煎り'],['シティ','#683b1a','中深煎り'],['フルシティ','#522d13','中深煎り'],['フレンチ','#3b1f0d','深煎り'],['イタリアン','#251208','深煎り']];
+const roastText=r=>{const x=ROAST.find(a=>a[0]===r);return x?`${x[0]}（${x[2]}）`:r||''};
+const AGAIN=[['yes','○'],['maybe','△'],['no','×']];
+const BREW=['ドリップ','エスプレッソ','ラテ・ミルク','フレンチプレス','コールドブリュー','その他'];
+const TEMP=['ホット','アイス'];
+const FL=[['果実','#d9452f',['柑橘','レモン','ベリー','トロピカル','桃・あんず','りんご・洋梨','ぶどう','ドライフルーツ']],
+['甘さ','#c47a1c',['はちみつ','キャラメル','黒糖','チョコ','バニラ','メープル']],
+['花・お茶','#a8457c',['フローラル','ジャスミン','紅茶','緑茶','ハーブ']],
+['香ばしさ','#7b5634',['ナッツ','トースト','スパイス','スモーキー','穀物']],
+['発酵','#6a3f93',['ワイン','洋酒','ヨーグルト','熟した果実']],
+['口あたり','#2f7d86',['ジューシー','なめらか','すっきり','軽い','重厚','オイリー','甘い余韻']],
+['気になる点','#6b6b6b',['鋭い酸味','強い苦味','渋い','えぐみ','焦げっぽい','薄い']]];
+const FCOL={};for(const [g,c,ws] of FL)for(const w of ws)FCOL[w]=c;
+let fTab=0;
+const VAR=['ゲイシャ','ブルボン','レッドブルボン','ピンクブルボン','カトゥーラ','カトゥアイ','ティピカ','パカマラ','SL28','SL34','カスティージョ','エチオピア在来種','シドラ'];
+const VIEWS=[['world','世界'],['americas','中南米'],['africa','アフリカ'],['asia','アジア']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let hideShop=true;try{hideShop=localStorage.getItem('coffee-hide-shop')!=='0'}catch(e){}
+let shopAlias=[];
+const mask=t=>{let x=String(t??'');if(!hideShop)return x;for(const a of shopAlias)x=x.split(a).join('〇〇');return x};
+const shopPart=i=>hideShop||!i.shop?'':' · '+esc(i.shop);
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const LS='coffee-notes-v1';
+let hitPts=[],hitR=0,items=[],mode='loading',col=null,editing=null,world=null,mapView='world',selC=null,selR=null,lastDeleted=null;
+const norm=t=>String(t||'').replace(/[\s・･\-ー]/g,'');
+const rpt=(c,r)=>{if(!world||!world.rpts)return null;const n=norm(r);for(const k in world.rpts){const [kc,kr]=k.split('|');if(kc===c&&norm(kr)===n)return world.rpts[k]}return null};
+let st={process:'',roast:'',rating:0,again:'',brew:'',temp:'',flavors:[]};
+
+// ---------- form ----------
+$('fCountry').innerHTML='<option value="">選んでください</option>'+['中南米','アフリカ・中東','アジア・太平洋','その他'].map(g=>`<optgroup label="${g}">`+C.filter(c=>c[2]===g).map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')+'</optgroup>').join('');
+const chipSet=(el,key,opts)=>{$(el).innerHTML=opts.map(o=>{const [v,t]=Array.isArray(o)?o:[o,o];return `<button type="button" data-v="${esc(v)}" aria-pressed="false">${esc(t)}</button>`}).join('');
+ $(el).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[key]=st[key]===b.dataset.v?'':b.dataset.v;paintChips()})};
+chipSet('cProcess','process',PROC);$('cRoast').innerHTML=ROAST.map(([n,c])=>`<button type="button" data-v="${n}" style="--c:${c}" aria-label="${n}" title="${n}"></button>`).join('');
+$('cRoast').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.roast=st.roast===b.dataset.v?'':b.dataset.v;paintChips()});
+$('roastUnk').addEventListener('click',()=>{st.roast=st.roast==='不明'?'':'不明';paintChips()});chipSet('cAgain','again',AGAIN);chipSet('cBrew','brew',BREW);chipSet('cTemp','temp',TEMP);
+const CH={cProcess:'process',cAgain:'again',cBrew:'brew',cTemp:'temp'};
+$('cStars').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" aria-label="${n}つ星">★</button>`).join('');
+$('cStars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;st.rating=st.rating===n?0:n;paintChips();b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')});
+function paintFlavors(){const [g,c,ws]=FL[fTab];
+ $('fTabs').innerHTML=FL.map(([n,col],i)=>`<button type="button" role="tab" data-i="${i}" style="--g:${col}" aria-selected="${i===fTab}"><i></i>${n}</button>`).join('');
+ $('fWords').style.setProperty('--g',c);
+ $('fWords').innerHTML=ws.map(w=>`<button type="button" data-w="${w}" aria-pressed="${st.flavors.includes(w)}">${w}</button>`).join('');
+ $('fSel').innerHTML=st.flavors.length?st.flavors.map(w=>`<button type="button" data-w="${esc(w)}" style="--g:${FCOL[w]||'#6b6b6b'}" aria-label="${esc(w)}を外す">${esc(w)}</button>`).join(''):'<span class="hint">下から感じた味をタップ（いくつでも）</span>'}
+$('fTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fTab=+b.dataset.i;paintFlavors()});
+const togFl=w=>{st.flavors=st.flavors.includes(w)?st.flavors.filter(x=>x!==w):[...st.flavors,w];paintFlavors()};
+$('fWords').addEventListener('click',e=>{const b=e.target.closest('button');if(b)togFl(b.dataset.w)});
+$('fSel').addEventListener('click',e=>{const b=e.target.closest('button');if(b)togFl(b.dataset.w)});
+function paintChips(){paintFlavors();for(const b of $('cRoast').children)b.setAttribute('aria-pressed',String(b.dataset.v===st.roast));$('roastUnk').setAttribute('aria-pressed',String(st.roast==='不明'));$('roastLab').textContent=st.roast?(st.roast==='不明'?'不明':roastText(st.roast)):'未選択';for(const id in CH)for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.v===st[CH[id]]));
+ for(const b of $('cStars').children){const on=+b.dataset.n<=st.rating;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(+b.dataset.n===st.rating))}}
+function fillRegionList(){const c=$('fCountry').value;const s=new Set(CN[c]?.[3]||[]);for(const it of items)if(it.country===c&&it.region)s.add(it.region);$('dlRegion').innerHTML=[...s].map(r=>`<option value="${esc(r)}">`).join('')}
+$('fCountry').addEventListener('change',()=>{$('fCountry').classList.remove('err');fillRegionList()});
+const F=['fDate','fCountry','fRegion','fVariety','fGrade','fShop','fShopNotes','fMy','fFarm','fPrice','fProcDetail','fAlt'];
+const K=['date','country','region','variety','grade','shop','shopNotes','myNotes','farm','price','processDetail','altitude'];
+function readForm(){const o={};F.forEach((f,i)=>o[K[i]]=$(f).value.trim());o.price=o.price?Number(o.price):null;return Object.assign(o,{process:st.process,roast:st.roast,rating:st.rating,again:st.again,brew:st.brew,temp:st.temp,flavors:[...st.flavors]})}
+function setForm(o){F.forEach((f,i)=>$(f).value=o[K[i]]??'');for(const k in st)st[k]=o[k]??(k==='rating'?0:'');st.flavors=Array.isArray(o.flavors)?[...o.flavors]:[];paintChips();fillRegionList();$('more').open=!!(o.farm||o.altitude||o.brew||o.temp||o.price)}
+function resetForm(){editing=null;setForm({date:today()});$('formTitle').textContent='今日の1杯';$('bSave').textContent='記録する';$('bCancel').hidden=$('bDel').hidden=true;$('bDel').textContent='削除';$('bDel').dataset.arm=''}
+function editItem(id){const it=items.find(x=>x.id===id);if(!it)return;editing=id;setForm(it);$('formTitle').textContent='記録を編集';$('bSave').textContent='保存する';$('bCancel').hidden=$('bDel').hidden=false;location.hash='log';window.scrollTo(0,0)}
+$('f').addEventListener('submit',async e=>{e.preventDefault();const o=readForm();
+ if(!o.country){$('fCountry').classList.add('err');$('fCountry').focus();toast('国を選んでください');return}
+ const now=Date.now(),id=editing||('n'+now.toString(36)+Math.random().toString(36).slice(2,6));
+ const prev=items.find(x=>x.id===id);const doc={...o,createdAt:prev?.createdAt||now,updatedAt:now};
+ $('bSave').disabled=true;
+ try{await save(id,doc);toast(editing?'保存しました':'記録しました');resetForm();if(prev)location.hash='notes'}catch(err){toast(errMsg(err))}
+ $('bSave').disabled=false});
+$('bCancel').addEventListener('click',()=>{resetForm();location.hash='notes'});
+$('bDel').addEventListener('click',async()=>{const b=$('bDel');if(!b.dataset.arm){b.dataset.arm='1';b.textContent='もう一度押すと削除';return}
+ const it=items.find(x=>x.id===editing);if(!it)return;try{await remove(it.id);lastDeleted=it;resetForm();location.hash='notes';toast('削除しました',true)}catch(err){toast(errMsg(err))}});
+
+// ---------- storage ----------
+function strip(it){const {id,...d}=it;return d}
+async function save(id,doc){if(mode==='db'){await col.doc(id).set(doc)}else{const i=items.findIndex(x=>x.id===id);const it={id,...doc};if(i<0)items.push(it);else items[i]=it;saveLocal();render()}}
+async function remove(id){if(mode==='db'){await col.doc(id).delete()}else{items=items.filter(x=>x.id!==id);saveLocal();render()}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(items))}catch(e){}}
+function loadLocal(){try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return []}}
+function errMsg(e){const c=e&&e.code;return c==='quota_exceeded'?'保存できる上限に達しました':c==='invalid_argument'?'保存できませんでした（書き込み権限がありません）':'保存できませんでした。通信状態を確認してもう一度お試しください'}
+function setStatus(t,warn){$('status').textContent=t;$('status').classList.toggle('warn',!!warn)}
+function useLocal(msg){mode='local';items=loadLocal();setStatus(msg,true);render()}
+async function initStore(){
+ if(!window.claude||!window.claude.use){useLocal('記録はこのブラウザに保存されます。ときどき「ノート」の「記録を書き出す」でバックアップしてください。');return}
+ let db=null,user=null;try{[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(e){}
+ const uid=db&&user?await user.id().catch(()=>null):null;
+ if(!db||!uid){useLocal('Claudeにログインしていないため、この端末のブラウザにだけ保存しています。');return}
+ col=db.collection('data/users/'+uid);mode='db';
+ const timer=setTimeout(()=>setStatus('データにまだ接続できません。表示が古い可能性があります。',true),10000);
+ col.onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache){clearTimeout(timer);setStatus('Claudeに保存中：スマホとPCで同じ記録が見られます。')}render()},
+  e=>{clearTimeout(timer);setStatus(e.code==='revoked'?'このページの記録にアクセスできなくなりました。':'記録を読み込めませんでした。ページを開き直してください。',true)});
+}
+
+// ---------- notes ----------
+const starStr=n=>n?'★'.repeat(n)+'☆'.repeat(5-n):'';
+const againMark={yes:'また飲みたい ○',maybe:'また飲みたい △',no:'また飲みたい ×'};
+const cname=c=>CN[c]?.[1]||'不明';
+function sorted(){return [...items].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.createdAt-a.createdAt)}
+function renderNotes(){
+ const al=new Set();for(const i of items){const sh=String(i.shop||'').trim();if(!sh)continue;al.add(sh);for(const t of sh.split(/[\s\u3000]+/))if(t.length>=2)al.add(t)}shopAlias=[...al].sort((a,b)=>b.length-a.length);
+ $('nHide').setAttribute('aria-pressed',String(hideShop));
+ const used=[...new Set(items.map(i=>i.country))];const cur=$('nCountry').value;
+ $('nCountry').innerHTML='<option value="">すべての国</option>'+used.map(c=>`<option value="${esc(c)}">${esc(cname(c))}</option>`).join('');$('nCountry').value=used.includes(cur)?cur:'';
+ const q=$('nQ').value.trim().toLowerCase(),fc=$('nCountry').value,so=$('nSort').value;
+ let l=sorted().filter(i=>(!fc||i.country===fc)&&(!q||[i.shop,i.region,i.shopNotes,i.myNotes,(i.flavors||[]).join(' '),i.farm,i.variety,i.grade,i.processDetail,i.altitude,cname(i.country)].join(' ').toLowerCase().includes(q)));
+ if(so==='star')l.sort((a,b)=>(b.rating||0)-(a.rating||0));
+ if(so==='again'){const r={yes:0,maybe:1,no:2};l.sort((a,b)=>(r[a.again]??3)-(r[b.again]??3))}
+ if(!items.length){$('list').innerHTML='<div class="empty">まだ記録がありません。「記録する」から最初の1杯を残しましょう。</div>';return}
+ if(!l.length){$('list').innerHTML='<div class="empty">条件に合う記録がありません。</div>';return}
+ $('list').innerHTML=l.map(i=>{const tags=[i.variety,i.grade,i.processDetail||i.process,roastText(i.roast),i.altitude,i.brew,i.temp].filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join('');
+  return `<button class="card" type="button" data-id="${esc(i.id)}"><div class="meta"><span>${esc(i.date)}${shopPart(i)}</span><span class="st">${starStr(i.rating)}</span></div>
+  <h3>${esc(cname(i.country))}${i.region?` <small>/ ${esc(i.region)}</small>`:''}</h3>
+  <div class="tags">${tags}${i.again?`<span class="tag ag">${againMark[i.again]||''}</span>`:''}</div>
+  ${i.shopNotes||i.myNotes||(i.flavors||[]).length?`<div class="tn"><div><b>お店の表現</b>${esc(mask(i.shopNotes))||'—'}</div><div><b>自分の感想</b>${(i.flavors||[]).length?`<div class="tags" style="margin:2px 0 4px">${i.flavors.map(w=>`<span class="tag ftag" style="--g:${FCOL[w]||'#6b6b6b'}">${esc(w)}</span>`).join('')}</div>`:''}${esc(mask(i.myNotes))||((i.flavors||[]).length?'':'—')}</div></div>`:''}</button>`}).join('')}
+$('nHide').addEventListener('click',()=>{hideShop=!hideShop;try{localStorage.setItem('coffee-hide-shop',hideShop?'1':'0')}catch(e){}render()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)editItem(b.dataset.id)});
+['nCountry','nSort'].forEach(id=>$(id).addEventListener('change',renderNotes));$('nQ').addEventListener('input',renderNotes);
+$('bCsv').addEventListener('click',async()=>{const h=['日付','国','地域','品種','グレード','お店','精製','精製の詳細','焙煎','お店の表現','自分の味','自分の感想','好き度','また飲みたい','農園','標高','飲み方','温度','値段'];
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const rows=sorted().map(i=>[i.date,cname(i.country),i.region,i.variety,i.grade,i.shop,i.process,i.processDetail,roastText(i.roast),i.shopNotes,(i.flavors||[]).join('・'),i.myNotes,i.rating||'',(AGAIN.find(a=>a[0]===i.again)||[,''])[1],i.farm,i.altitude,i.brew,i.temp,i.price??''].map(q).join(','));
+ const csv=[h.join(','),...rows].join('\n');
+ try{await navigator.clipboard.writeText(csv);$('csvMsg').textContent=`${rows.length}件をコピーしました`;$('csvbox').hidden=true}catch(e){$('csvbox').hidden=false;$('csvbox').value=csv;$('csvbox').select();$('csvMsg').textContent='下の文字を選択してコピーしてください'}});
+
+// ---------- export / import ----------
+const FIELDS=['date','country','region','variety','grade','shop','farm','process','processDetail','altitude','roast','shopNotes','myNotes','flavors','rating','again','brew','temp','price','createdAt','updatedAt'];
+$('bExport').addEventListener('click',()=>{const data={app:'coffee-note',version:1,exportedAt:new Date().toISOString(),items};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='coffee-notes-'+today().replace(/-/g,'')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(items.length+'件を書き出しました')});
+$('bImport').addEventListener('click',()=>$('fImport').click());
+$('fImport').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const d=JSON.parse(await f.text());const arr=Array.isArray(d)?d:d&&Array.isArray(d.items)?d.items:null;if(!arr)throw 0;
+  let n=0;for(const r of arr){if(!r||typeof r!=='object'||!CN[r.country])continue;const it={id:typeof r.id==='string'&&r.id?r.id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
+   for(const k of FIELDS)if(k in r)it[k]=k==='flavors'?(Array.isArray(r[k])?r[k].map(String):[]):(k==='rating'||k==='price'||k==='createdAt'||k==='updatedAt')?(r[k]==null?r[k]:Number(r[k])||0):String(r[k]??'');
+   const i=items.findIndex(x=>x.id===it.id);if(i<0)items.push(it);else items[i]=it;n++}
+  saveLocal();render();toast(n+'件を読み込みました')}catch(err){toast('読み込めませんでした。書き出したJSONファイルを選んでください')}});
+
+// ---------- map ----------
+function agg(){const m={};for(const i of items){if(!CN[i.country])continue;const a=m[i.country]||(m[i.country]={n:0,sum:0,rn:0,reg:{}});a.n++;if(i.rating){a.sum+=i.rating;a.rn++}const r=(i.region||'').trim();if(r)a.reg[r]=(a.reg[r]||0)+1}return m}
+const klass=n=>n>=10?5:n>=5?4:n>=3?3:n===2?2:1;
+function renderMap(){if(!world)return;const A=agg(),s=$('map');const v=world.views[mapView];s.setAttribute('viewBox',v.join(' '));
+ const belt=new Set(C.map(c=>c[0]));let h='';
+ for(const id in world.paths){const a=A[id]&&!DOT_ONLY.has(id)?A[id]:null;const cls=a?'k'+klass(a.n)+' hit':belt.has(id)?'belt hit':'';h+=`<path d="${world.paths[id]}" data-c="${id}" class="${cls}${selC===id?' sel':''}"/>`}
+ const rr=v[2]/90;for(const id in A){if(!(world.small.includes(id)||DOT_ONLY.has(id))||!world.pts[id])continue;const [x,y]=world.pts[id];h+=`<circle cx="${x}" cy="${y}" r="${rr}" data-c="${id}" class="k${klass(A[id].n)} hit${selC===id?' sel':''}"/>`}
+ const sc=(s.clientWidth||360)/v[2],rv=Math.max(v[2]/170,3.5/sc),rh=Math.max(v[2]/60,12/sc);let dots='';hitPts=[];
+ for(const c in A)for(const r in A[c].reg){const p=rpt(c,r);if(!p)continue;const on=selC===c&&selR===r;dots+=`<circle cx="${p[0]}" cy="${p[1]}" r="${on?rv*1.5:rv}" class="rd${on?' on':''}"/>`;hitPts.push([p[0],p[1],c,r])}
+ hitR=rh;
+ s.innerHTML=h+dots;renderInfo(A)}
+function renderInfo(A){const el=$('info');if(!selC){el.textContent='国や赤い点（地域）をタップすると、そこで飲んだ記録が見られます。';return}const a=A[selC];
+ if(selR&&a){const l=sorted().filter(i=>i.country===selC&&norm(i.region)===norm(selR));const rs=l.filter(i=>i.rating);
+  el.innerHTML=`<b>${esc(cname(selC))} / ${esc(selR)}</b>　${l.length}杯${rs.length?' · 平均 ★'+(rs.reduce((t,i)=>t+i.rating,0)/rs.length).toFixed(1):''}`+l.slice(0,4).map(i=>`<br><span style="color:var(--mut);font-size:14px">${esc(i.date)} ${hideShop?'':esc(i.shop)} ${starStr(i.rating)} ${esc(mask(i.myNotes))}</span>`).join('');return}
+ if(!a){el.innerHTML=`<b>${esc(cname(selC))}</b><br>まだ記録がありません。${(CN[selC][3]||[]).length?'主な産地：'+CN[selC][3].map(esc).join('、'):''}`;return}
+ const last=sorted().find(i=>i.country===selC);
+ el.innerHTML=`<b>${esc(cname(selC))}</b>　${a.n}杯${a.rn?' · 平均 ★'+(a.sum/a.rn).toFixed(1):''}<br>${Object.entries(a.reg).map(([r,n])=>esc(r)+' '+n+'杯'+(rpt(selC,r)?'':'（地図に位置なし）')).join('、')||'地域の記録なし'}${last?`<br><span style="color:var(--mut);font-size:14px">最近：${esc(last.date)} ${hideShop?'':esc(last.shop)} ${esc(mask(last.myNotes))}</span>`:''}`}
+$('map').addEventListener('click',e=>{const s=$('map'),m=s.getScreenCTM();let near=null;if(m){const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());let bd=hitR;for(const h of hitPts){const d=Math.hypot(h[0]-q.x,h[1]-q.y);if(d<=bd){bd=d;near=h}}}
+ const t=near?{dataset:{c:near[2],r:near[3]}}:e.target.closest('.hit');if(!t)return;if(t.dataset.r!==undefined){const same=selC===t.dataset.c&&selR===t.dataset.r;selC=same?null:t.dataset.c;selR=same?null:t.dataset.r}else{selC=selC===t.dataset.c&&!selR?null:t.dataset.c;selR=null}renderMap()});
+const mapRO=new ResizeObserver(()=>{if(!$('v-map').hidden)renderMap()});mapRO.observe($('map'));
+$('cView').innerHTML=VIEWS.map(([k,t])=>`<button type="button" data-v="${k}" aria-pressed="${k===mapView}">${t}</button>`).join('');
+$('cView').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mapView=b.dataset.v;for(const x of $('cView').children)x.setAttribute('aria-pressed',String(x===b));renderMap()});
+function renderRank(){const A=agg(),list=Object.entries(A).sort((a,b)=>b[1].n-a[1].n);const max=list[0]?.[1].n||1;
+ const other=items.filter(i=>!CN[i.country]||i.country==='blend'||i.country==='other').length;
+ $('rank').innerHTML=list.length?list.filter(([c])=>c!=='blend'&&c!=='other').map(([c,a])=>`<div class="rk"><span class="nm">${esc(cname(c))}</span><div class="tr"><div class="fl" style="width:${Math.max(6,a.n/max*100)}%"></div></div><span class="n">${a.n}杯${a.rn?' · ★'+(a.sum/a.rn).toFixed(1):''}</span>${Object.keys(a.reg).length?`<div class="rg">${Object.entries(a.reg).sort((x,y)=>y[1]-x[1]).map(([r,n])=>`<span class="tag">${esc(r)} ${n}</span>`).join('')}</div>`:''}</div>`).join('')+(other?`<p class="status">ブレンド・その他：${other}杯（地図には表示されません）</p>`:''):'<div class="empty">記録すると、ここに国と地域のランキングが出ます。</div>';
+ $('todo').innerHTML=MAJOR.filter(c=>!A[c]).map(c=>`<span class="tag">${esc(cname(c))}</span>`).join('')||'<span class="status">主な産地はすべて制覇しました。</span>'}
+
+// ---------- variety tree ----------
+const VN=[['eug',40,30,135,'ユーゲニオイデス','野生種','sp'],['can',490,30,135,'カネフォラ種','いわゆるロブスタ','sp'],['ara',190,120,285,'アラビカ種','2種の自然交雑で誕生','sp'],
+['eth0',40,210,135,'エチオピア在来系','原産地に残った系統','g'],['yem',205,210,270,'イエメン','ここから世界へ広まる','g'],
+['eth',40,300,135,'在来種・JARC','74158など','v'],['geisha',40,390,135,'ゲイシャ','パナマで有名に','v'],
+['typica',190,300,135,'ティピカ','ジャワ経由で中南米へ','v'],['bourbon',340,300,135,'ブルボン','ブルボン島経由','v'],
+['bm',190,390,135,'ブルーマウンテン','コナなど 選抜種','v'],['caturra',340,390,135,'カトゥーラ','パカスも同じ変異系','v'],['timor',490,390,135,'ティモール交雑種','アラビカ×ロブスタ','v'],
+['marago',190,480,135,'マラゴジッペ','ティピカの大粒変異','v'],['sl',340,480,135,'SL28','ケニアで選抜','v'],['catimor',490,480,135,'カティモール','カトゥーラと交配','v'],
+['mundo',190,570,135,'ムンドノーボ','ティピカ×ブルボン','x'],['pacamara',340,570,135,'パカマラ','パカス×マラゴジッペ','x'],['castillo',490,570,135,'カスティージョ','コロンビアで改良','v']];
+const VE=['M175 58 H215 V116','M490 58 H450 V116','M220 176 V192 H107.5 V206','M175 238 H201','M107.5 266 V296','M40 238 H28 V418 H36','M257.5 266 V296','M407.5 266 V296','M257.5 356 V386','M407.5 356 V386','M557.5 86 V386','M190 328 H182 V466 H240 V476','M475 328 H482 V466 H440 V476','M557.5 446 V476','M557.5 536 V566'];
+const VM=[['pacamara',/パカマラ/],['eth',/在来|JARC|7415|7411|ヘアルーム|エアルーム|クルメ|ウォルイショ/i],['geisha',/ゲイシャ|ゲシャ/],['typica',/ティピカ/],['bourbon',/ブルボン/],['bm',/ブルーマウンテン|コナ/],['caturra',/カトゥーラ|パカス/],['marago',/マラゴ/],['sl',/SL\s?(28|34)/i],['catimor',/カティモール|サルチモール/],['castillo',/カスティージョ|コロンビア種/],['mundo',/ムンド|カトゥアイ/],['timor',/ティモール/]];
+let selV=null;
+function varAgg(){const m={},other=new Set();for(const i of items){const v=String(i.variety||'').trim();if(!v)continue;const hit=new Set();for(const [id,re] of VM)if(re.test(v))hit.add(id);if(!hit.size){other.add(v);continue}for(const id of hit){const a=m[id]||(m[id]={n:0,sum:0,rn:0,list:[]});a.n++;a.list.push(i);if(i.rating){a.sum+=i.rating;a.rn++}}}return {m,other}}
+const vSub=a=>a.n+'杯'+(a.rn?' 平均★'+(a.sum/a.rn).toFixed(1):'');
+function renderVar(){const {m,other}=varAgg();
+ $('vsvg').innerHTML='<defs><marker id="va" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>'
+ +VE.map(d=>`<path class="ve" d="${d}" marker-end="url(#va)"/>`).join('')
+ +VN.map(([id,x,y,w,t,sub,k])=>{const a=m[id];const cls='vn '+k+(a?' on hit':'')+(selV===id?' sel':'');return `<g class="${cls}" data-id="${id}"><rect x="${x}" y="${y}" width="${w}" height="56" rx="8"/><text class="vt" x="${x+w/2}" y="${y+20}">${t}</text><text class="vs" x="${x+w/2}" y="${y+38}">${a?vSub(a):sub}</text></g>`}).join('')
+ +'<g><rect x="40" y="490" width="14" height="14" rx="3" fill="color-mix(in srgb,var(--sel) 18%,var(--bg))" stroke="var(--sel)" stroke-width="2"/><text class="vs" x="62" y="497" style="text-anchor:start">飲んだ品種</text><rect x="40" y="520" width="14" height="14" rx="3" fill="var(--bg)" stroke="var(--line)"/><text class="vs" x="62" y="527" style="text-anchor:start">まだの品種</text><rect x="40" y="550" width="14" height="14" rx="3" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="3 2"/><text class="vs" x="62" y="557" style="text-anchor:start">掛け合わせ</text><rect x="40" y="580" width="14" height="14" rx="3" fill="color-mix(in srgb,#2f7d86 12%,var(--bg))" stroke="#2f7d86"/><text class="vs" x="62" y="587" style="text-anchor:start">種（しゅ）</text></g>';
+ const nm=id=>VN.find(v=>v[0]===id)[4];
+ const list=Object.entries(m).sort((a,b)=>b[1].n-a[1].n);const max=list[0]?.[1].n||1;
+ $('vrank').innerHTML=list.length?list.map(([id,a])=>`<div class="rk"><span class="nm">${nm(id)}</span><div class="tr"><div class="fl" style="width:${Math.max(6,a.n/max*100)}%"></div></div><span class="n">${vSub(a)}</span></div>`).join(''):'<div class="empty">品種を記録すると、ここに品種ごとの杯数と平均★が出ます。</div>';
+ $('vother').textContent=other.size?'家系図に当てはめられなかった品種：'+[...other].join('、'):'';
+ const el=$('vinfo');if(!selV||!m[selV]){el.textContent='品種をタップすると、その品種で飲んだ記録が出ます。';return}
+ const a=m[selV];el.innerHTML=`<b>${nm(selV)}</b>　${vSub(a)}`+[...a.list].sort((x,y)=>(y.date||'').localeCompare(x.date||'')).map(i=>`<br><span style="font-size:14px">${esc(i.date)} ${esc(cname(i.country))}${i.region?' / '+esc(i.region):''} · ${hideShop?'':esc(i.shop)} <span style="color:var(--cherry)">${starStr(i.rating)}</span></span>`).join('')}
+$('vsvg').addEventListener('click',e=>{const g=e.target.closest('.vn.hit');if(!g)return;selV=selV===g.dataset.id?null:g.dataset.id;renderVar()});
+
+// ---------- recipe ----------
+const RDOSE=[7.5,10,12,15],RRATIO=[14,15,16],RLEAN=['甘さ寄り','バランス','酸味寄り'],RROAST=[['浅煎り','90〜93℃'],['中煎り','88〜90℃'],['深煎り','83〜86℃']];
+const RTIME={7.5:[0,35,60,85,120],10:[0,40,70,100,150],12:[0,40,75,110,165],15:[0,45,85,125,180]};
+let rc={dose:10,ratio:15,lean:'甘さ寄り',roast:'浅煎り'};try{Object.assign(rc,JSON.parse(localStorage.getItem('coffee-recipe')||'{}'))}catch(e){}
+const r5=x=>Math.max(5,Math.round(x/5)*5);
+const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function recipe(){const W=Math.round(rc.dose*rc.ratio/5)*5;const first=r5(W*0.4);
+ let p1=rc.lean==='甘さ寄り'?r5(rc.dose*2):rc.lean==='バランス'?r5(first/2):r5(first*0.6);if(p1>=first)p1=first-5;
+ const p2=first-p1,rest=W-first,p3=r5(rest/2),p4=rest-p3;const T=RTIME[rc.dose]||RTIME[10];
+ const aim=['蒸らし。粉全体を湿らせてガスを抜く',rc.lean==='甘さ寄り'?'少なめの蒸らし＋多めの2投目で甘さを出す':rc.lean==='酸味寄り'?'多めの1投目で明るい酸を出す':'酸と甘さを半々に','甘さとボディを引き出す','濃さを整えて仕上げ'];
+ const pours=[p1,p2,p3,p4];let cum=0;const steps=pours.map((v,i)=>{cum+=v;return {t:T[i],v,cum,aim:aim[i]}});return {W,steps,end:T[4]}}
+let rTimer=null,rStartAt=0;
+function renderRecipe(){const set=(id,arr,key,fmt)=>{$(id).innerHTML=arr.map(v=>{const val=Array.isArray(v)?v[0]:v;return `<button type="button" data-v="${val}" aria-pressed="${String(rc[key])===String(val)}">${fmt?fmt(val):val}</button>`}).join('')};
+ set('rDose',RDOSE,'dose',v=>v+'g');set('rRatio',RRATIO,'ratio',v=>'1:'+v);set('rLean',RLEAN,'lean');set('rRoast',RROAST,'roast');
+ const R=recipe(),temp=RROAST.find(x=>x[0]===rc.roast)[1];
+ $('rSum').innerHTML=`<div class="big">${rc.dose}g → ${R.W}ml <small>（1:${rc.ratio}）</small></div><dl><dt>お湯の温度</dt><dd>${temp}</dd><dt>挽き目</dt><dd>中細挽き（グラニュー糖くらい）${rc.dose<10?'。少量なのでほんの少し細かめに':''}</dd><dt>注ぐ回数</dt><dd>4回（蒸らし＋3回）</dd><dt>落ち切り</dt><dd>${mmss(R.end)}前後</dd></dl>`;
+ $('rSteps').innerHTML=R.steps.map((s,i)=>`<tr data-i="${i}"><td>${mmss(s.t)}</td><td>+${s.v}ml</td><td>${s.cum}g</td><td>${s.aim}</td></tr>`).join('')+`<tr data-i="4"><td>${mmss(R.end)}</td><td>—</td><td>${R.W}g</td><td>ドリッパーを外す。落とし切らなくてOK</td></tr>`;
+ tickRecipe()}
+function tickRecipe(){const R=recipe();const t=rTimer?(Date.now()-rStartAt)/1000:0;$('rClock').textContent=mmss(t);
+ const marks=[...R.steps.map(s=>s.t),R.end];let cur=-1;marks.forEach((m,i)=>{if(t>=m)cur=i});
+ for(const tr of $('rSteps').children){const i=+tr.dataset.i;tr.classList.toggle('now',rTimer&&i===cur);tr.classList.toggle('done',rTimer&&i<cur)}
+ if(!rTimer){$('rNext').textContent='スタートを押すと、注ぐタイミングを案内します';return}
+ if(cur<R.steps.length){const s=R.steps[cur],n=marks[cur+1];$('rNext').textContent=`いま：${s.cum}g まで注ぐ ／ つぎは ${mmss(n)}（あと${Math.ceil(n-t)}秒）`}
+ else $('rNext').textContent='ドリッパーを外して完成。少し冷めてからも味を見てみよう'}
+const rSave=()=>{try{localStorage.setItem('coffee-recipe',JSON.stringify(rc))}catch(e){}};
+for(const [id,key] of [['rDose','dose'],['rRatio','ratio'],['rLean','lean'],['rRoast','roast']])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rc[key]=(key==='dose'||key==='ratio')?+b.dataset.v:b.dataset.v;rSave();renderRecipe()});
+$('rStart').addEventListener('click',()=>{if(rTimer){clearInterval(rTimer);rTimer=null;$('rStart').textContent='スタート';tickRecipe();return}rStartAt=Date.now();rTimer=setInterval(tickRecipe,250);$('rStart').textContent='ストップ';tickRecipe()});
+$('rReset').addEventListener('click',()=>{clearInterval(rTimer);rTimer=null;$('rStart').textContent='スタート';tickRecipe()});
+$('rToNote').addEventListener('click',()=>{const R=recipe();const line=`レシピ：${rc.dose}g/${R.W}ml（1:${rc.ratio}）${rc.lean}・${rc.roast}向け ${R.steps.map(s=>s.v).join('/')}`;const f=$('fMy');f.value=(f.value?f.value+'\n':'')+line;location.hash='log';toast('感想欄にレシピを入れました')});
+renderRecipe();
+
+// ---------- level game ----------
+const SPR=['................','................','................','................','..KKKKKKKKKK....','..KCCCCCCCCK....','..KWWWWWWWWKKK..','..KWWWWWWWWK.K..','..KWKWWWWKWK.K..','..KWWWWWWWWK.K..','..KPWWKKWWPKKK..','..KWWWWWWWWK....','...KWWWWWWK.....','....KKKKKK......','.KKKKKKKKKKKK...','................'];
+const STEAM=['....S...S.......','.....S...S......','....S...S.......'];
+const CROWN=['...Y..YY..Y.....','...YYYYYYYY.....','...YRYYYYRY.....'];
+const PCOL={K:'#120a06',C:'#6b3b1f',W:'#f7e9cc',P:'#ff8fa3',S:'#c9b8a6',Y:'#f0a63a',R:'#ff5a6e',Z:'#fff4b0'};
+const TITLES=['まめの たまご','においの みならい','にがみの たびびと','さんみ ハンター','かじつの めざめ','ことばの たんけんか','せいせいの まほうつかい','ばいせんの けんじゃ','したの ゆうしゃ','コーヒーの でんせつ'];
+const ROAST8=ROAST.map(r=>r[0]);
+const PROC_ALL=['ウォッシュト','ナチュラル','ハニー','スマトラ式','アナエロビック','インフューズド','その他'];
+const xpAt=L=>25*(L-1)*L;
+function lvStats(){const cs=new Set(),rs=new Set(),ps=new Set(),ro=new Set(),words={};let tags=0,notes=0,comp=0,cool=0,five=0,lowNote=0;
+ for(const i of items){if(CN[i.country]&&i.country!=='blend'&&i.country!=='other'){cs.add(i.country);if((i.region||'').trim())rs.add(i.country+'|'+norm(i.region))}
+  if(PROC_ALL.includes(i.process))ps.add(i.process);if(ROAST8.includes(i.roast))ro.add(i.roast);
+  for(const w of (i.flavors||[])){words[w]=(words[w]||0)+1;tags++}
+  const n=String(i.myNotes||'');if(n.length>=10)notes++;if(n.includes('飲み比べ'))comp++;if(/冷め|冷え/.test(n))cool++;if(i.rating===5)five++;if(i.rating&&i.rating<=2&&n.length>=10)lowNote++}
+ const vn=Object.keys(varAgg().m).length;const uw=Object.keys(words).filter(w=>FCOL[w]).length;
+ const parts=[['のんだ かず',items.length,10],['あじの タグ',tags,2],['あたらしい ことば',uw,15],['かんそうを かいた',notes,5],['あたらしい くに',cs.size,30],['あたらしい ちいき',rs.size,10],['あたらしい せいせい',ps.size,20],['あたらしい ばいせんど',ro.size,10],['あたらしい ひんしゅけい',vn,20],['のみくらべ',comp,25]];
+ const xp=parts.reduce((t,p)=>t+p[1]*p[2],0);let L=1;while(xpAt(L+1)<=xp)L++;
+ const groups=new Set([...cs].map(c=>CN[c][2]));
+ return {cs,rs,ps,ro,words,uw,tags,notes,comp,cool,five,lowNote,vn,parts,xp,L,groups}}
+function sprite(L){const g=SPR.map(r=>r.split(''));const ov=L>=7?CROWN:L>=3?STEAM:null;if(ov)ov.forEach((r,y)=>r.split('').forEach((c,x)=>{if(c!=='.')g[y+1][x]=c}));
+ if(L>=5)[[0,14],[3,15],[9,14],[12,0],[6,0]].forEach(([y,x])=>{if(g[y][x]==='.')g[y][x]='Z'});
+ let h='';g.forEach((r,y)=>r.forEach((c,x)=>{if(c!=='.')h+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${PCOL[c]}"/>`}));return h}
+function renderLevel(){const S=lvStats(),L=S.L;
+ $('lvSprite').innerHTML=sprite(L);$('lvNo').textContent='Lv '+L;$('lvTitle').textContent=TITLES[Math.min(L-1,TITLES.length-1)]+(L>TITLES.length?' +'+(L-TITLES.length):'');
+ const a=xpAt(L),b=xpAt(L+1);$('lvFill').style.width=Math.round((S.xp-a)/(b-a)*100)+'%';$('lvXp').textContent=`${S.xp} EXP ・ つぎの レベルまで ${b-S.xp}`;
+ try{const prev=+localStorage.getItem('coffee-lv')||0;if(prev&&L>prev){$('lvUp').hidden=false;setTimeout(()=>$('lvUp').hidden=true,4000)}localStorage.setItem('coffee-lv',L)}catch(e){}
+ const totalW=FL.reduce((t,g)=>t+g[2].length,0);
+ const stats=[['ごい',S.uw,totalW],['ちず',S.cs.size,MAJOR.length],['せいせい',S.ps.size,PROC_ALL.length],['ばいせん',S.ro.size,ROAST8.length],['ひんしゅ',S.vn,VM.length],['くらべ',S.comp,10]];
+ $('lvStats').innerHTML=stats.map(([n,v,m])=>`<div class="st"><span>${n}</span><div class="b"><i style="width:${Math.min(100,Math.round(v/m*100))}%"></i></div><span class="v">${v}/${m}</span></div>`).join('');
+ const q=[];const weak=FL.map(g=>[g,g[2].filter(w=>S.words[w]).length]).sort((x,y)=>x[1]/x[0][2].length-y[1]/y[0][2].length)[0];
+ if(weak){const miss=weak[0][2].filter(w=>!S.words[w]);q.push([`「${weak[0][0]}」の ことばを さがそう`,`まだ みつけていない：${miss.slice(0,3).join('、')}`])}
+ const np=['ハニー','アナエロビック','ナチュラル','ウォッシュト'].find(p=>!S.ps.has(p));if(np)q.push([`${np} の コーヒーを のんでみよう`,'せいせいの ちがいを しる']);
+ const nc=MAJOR.find(c=>!S.cs.has(c));if(nc)q.push([`${cname(nc)} の コーヒーを のんでみよう`,'あたらしい くにで +30 EXP']);
+ if(S.cool<5)q.push(['あつい とき と さめた とき で のみくらべ','かんそうに「冷めると」と かこう']);
+ if(S.comp<3)q.push(['2つを ならべて のみくらべよう','かんそうに「飲み比べ」と かくと +25 EXP']);
+ $('lvQuests').innerHTML=q.slice(0,3).map(([t,s])=>`<li>${esc(t)}<small>${esc(s)}</small></li>`).join('');
+ $('lvDexCount').textContent=`${S.uw}/${totalW}`;
+ $('lvDex').innerHTML=FL.map(([g,c,ws])=>`<div class="dexg" style="--g:${c}"><b><i></i>${g}</b><div class="dexw">${ws.map(w=>S.words[w]?`<span class="dw">${w}<small>×${S.words[w]}</small></span>`:'<span class="dw lk">？？？</span>').join('')}</div></div>`).join('');
+ const B=[['はじめの いっぱい','1杯 きろくした',items.length>=1],['じょうれん','10杯 きろくした',items.length>=10],['かよいつめ','25杯 きろくした',items.length>=25],['せかいの とびら','3か国 のんだ',S.cs.size>=3],['たいりく せいは','中南米・アフリカ・アジアを のんだ',['中南米','アフリカ・中東','アジア・太平洋'].every(g=>S.groups.has(g))],['ちずの はんぶん','14か国 のんだ',S.cs.size>=14],['ことばの め','ことばを 10こ みつけた',S.uw>=10],['ことばの もり','ことばを 25こ みつけた',S.uw>=25],['ずかん コンプリート','ことばを ぜんぶ みつけた',S.uw>=totalW],['のみくらべし','はじめて のみくらべた',S.comp>=1],['さめても あいして','さめた あじを 3回 かいた',S.cool>=3],['ほし いつつ','★5を つけた',S.five>=1],['しっぱいも けいけん','にがてな 1杯の かんそうを かいた',S.lowNote>=1],['せいせい 3しゅ','3しゅるいの せいせいを のんだ',S.ps.size>=3],['あさいりから ふかいりまで','シナモン以下と フルシティ以上を のんだ',['ライト','シナモン'].some(r=>S.ro.has(r))&&['フルシティ','フレンチ','イタリアン'].some(r=>S.ro.has(r))],['ひんしゅ はかせ','5けいとうの ひんしゅを のんだ',S.vn>=5]];
+ $('lvBadgeCount').textContent=`${B.filter(x=>x[2]).length}/${B.length}`;
+ $('lvBadges').innerHTML=B.map(([n,d,ok])=>`<div class="bd${ok?'':' lk'}"><b>${ok?'★ ':''}${n}</b><small>${d}</small></div>`).join('');
+ $('lvBreak').innerHTML=S.parts.map(([n,c,w])=>`<span>${n} ${c} × ${w}</span><span>${c*w} EXP</span>`).join('')+`<span>ごうけい</span><span>${S.xp} EXP</span>`}
+
+// ---------- shell ----------
+function renderStats(){const A=agg();const cs=Object.keys(A).filter(c=>c!=='blend'&&c!=='other');$('sCups').textContent=items.length;$('sCountries').textContent=cs.length;$('sRegions').textContent=cs.reduce((n,c)=>n+Object.keys(A[c].reg).length,0)}
+function render(){renderStats();$('dlShop').innerHTML=[...new Set(items.map(i=>i.shop).filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join('');
+ const vs=new Set(VAR);for(const i of items)for(const v of String(i.variety||'').split(/[、,]/))if(v.trim())vs.add(v.trim());$('dlVariety').innerHTML=[...vs].map(v=>`<option value="${esc(v)}">`).join('');fillRegionList();renderNotes();renderMap();renderRank();renderVar();renderLevel()}
+function route(){const v=['log','notes','map','variety','level','recipe'].includes(location.hash.slice(1))?location.hash.slice(1):'log';for(const s of ['log','notes','map','variety','level','recipe'])$('v-'+s).hidden=s!==v;for(const a of $('nav').children){if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}if(v==='map')renderMap()}
+window.addEventListener('hashchange',route);
+let tt;function toast(m,undo){$('toastMsg').textContent=m;$('toastBtn').hidden=!undo;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,undo?6000:2500)}
+$('toastBtn').addEventListener('click',async()=>{if(!lastDeleted)return;const it=lastDeleted;lastDeleted=null;$('toast').hidden=true;try{await save(it.id,strip(it));toast('元に戻しました')}catch(e){toast(errMsg(e))}});
+const start=(d)=>{resetForm();if(d&&d.draft){setForm(d.draft)}route();render();fetch('world.json').then(r=>r.json()).then(w=>{world=w;renderMap()}).catch(()=>{$('info').textContent='地図を読み込めませんでした。'});initStore()};
+window.claude?.hot?.snapshot?.(()=>({draft:editing?null:readForm()}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

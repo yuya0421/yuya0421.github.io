@@ -24,7 +24,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <!-- 見た目（デザイン）を別ファイル style.css から読み込みます。
        ?v= の日付は style.css を変えるたびに更新する（ブラウザに古いCSSが残るのを防ぐため） -->
-  <link rel="stylesheet" href="style.css?v=20261213" />
+  <link rel="stylesheet" href="style.css?v=20261213b" />
   <!-- ドット文字のフォント（Google Fonts の DotGothic16）。日本語もドットで表示できる -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -79,8 +79,8 @@
       </ul>
     </section>
 
-    <!-- 作ったもの。sharoushi-quest/ フォルダに置いたゲームなどへのリンク -->
-    <!-- カード全体が1つのリンク。スクショは sharoushi-quest/img/ に置いている -->
+    <!-- 作ったもの。sharoushi-quest/ と coffee-note/ に置いたアプリへのリンク。
+         カード1枚が1つのリンク。スクショはそれぞれのフォルダの img/ に置いている -->
     <section class="card" style="--c: #b65a3e">
       <h2>作ったもの</h2>
       <a class="game" href="sharoushi-quest/">
@@ -103,6 +103,30 @@
             <li>スマホ対応</li>
           </ul>
           <span class="game-play">▶ あそんでみる</span>
+        </div>
+      </a>
+
+      <!-- コーヒーノート。色はアプリに合わせて .coffee で上書きしている -->
+      <a class="game coffee" href="coffee-note/">
+        <div class="game-shots">
+          <img src="coffee-note/img/shot-notes.webp" width="480" height="864" loading="lazy" alt="ノート画面。エチオピアやペルーのコーヒーの記録が、産地・品種・焙煎度・味のタグ付きで並んでいる" />
+          <img src="coffee-note/img/shot-map.webp" width="480" height="864" loading="lazy" alt="地図画面。飲んだ国が杯数に応じて茶色に塗られ、飲んだ産地に赤い点がついている" />
+          <img src="coffee-note/img/shot-level.webp" width="480" height="864" loading="lazy" alt="レベル画面。ドット絵のキャラクターと、記録するほど育つステータスのバー" />
+        </div>
+        <div class="game-body">
+          <p class="game-label">飲んだコーヒーの記録帳 ・ 登録不要</p>
+          <h3>コーヒーノート</h3>
+          <p>
+            飲んだコーヒーの産地・品種・焙煎度・味のことばを記録して、自分の好みを育てていくWebアプリ。
+            記録するほど地図が色づき、レベルが上がります。
+          </p>
+          <ul class="game-tags">
+            <li>産地の地図</li>
+            <li>品種の家系図</li>
+            <li>ドリップレシピとタイマー</li>
+            <li>スマホ対応</li>
+          </ul>
+          <span class="game-play">▶ つかってみる</span>
         </div>
       </a>
     </section>
