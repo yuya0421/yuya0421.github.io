@@ -2,7 +2,23 @@
    style.css : ページの見た目（色・大きさ・余白）を決めるファイル
    HTMLの class="..." と対応しています。数字や色を変えると
    見た目がどう変わるか、実際に試しながら覚えるのがおすすめです。
+
+   テーマ：「丁寧な生活」をドット絵（ピクセルアート）で。
+   ・角は丸めない（border-radius を使わない）
+   ・影はぼかさず、ずらしただけのベタ塗り（box-shadow の4つ目の値を0に）
+   ・文字はドット文字フォント DotGothic16
    ========================================================= */
+
+/* よく使う色は変数にまとめておく。ここを変えればサイト全体の色が変わる */
+:root {
+  --ink: #2b2a33;        /* 文字・枠線のこげ墨色 */
+  --paper: #fffaf0;      /* カードの紙の色 */
+  --bg: #f3ead7;         /* ページの背景色 */
+  --sub: #6b6475;        /* 補足の文字色 */
+  --link: #2f6f9f;       /* リンクの色 */
+  --mark: #ffe08a;       /* リンクにマウスを乗せたときの蛍光ペン色 */
+  --px: "DotGothic16", system-ui, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+}
 
 /* ページ全体の共通設定 */
 * {
@@ -12,51 +28,85 @@
 }
 
 body {
-  font-family: system-ui, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
-  line-height: 1.7;             /* 行間 */
-  color: #1f2937;              /* 文字の色（濃いグレー） */
-  background: #f5f7fa;         /* 背景色（薄いグレー） */
+  font-family: var(--px);
+  font-size: 17px;
+  line-height: 1.8;             /* 行間 */
+  color: var(--ink);
+  background-color: var(--bg);
+  /* 方眼紙のような8pxのマス目を背景にうっすら敷く */
+  background-image:
+    linear-gradient(rgba(43, 42, 51, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(43, 42, 51, 0.05) 1px, transparent 1px);
+  background-size: 8px 8px;
+  /* ページが短くてもフッターが画面の一番下に来るように、縦に並べて main を伸ばす */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
-/* ---- ヘッダー（ページ上部の名前エリア）---- */
+/* ドット絵の画像は、拡大してもぼかさずカクカクのまま表示する */
+img {
+  image-rendering: pixelated;
+}
+
+/* ---- ヘッダー（ページ上部）---- */
+/* 背景のドット絵の風景は横200×縦64ドット。時間帯（朝・昼・夕方・夜）で4枚を切り替える。
+   どれを使うかは index.html の <head> のスクリプトが <html data-time="..."> に入れる。
+   スクリプトが動かないときは朝の絵になる。
+   cover で画面いっぱいに広げ、下（地面）を基準にそろえる。
+   横位置15%：スマホで左右が切れても、家と木が見えるようにしている */
 .hero {
-  text-align: center;
-  padding: 60px 20px;
-  background: linear-gradient(135deg, #4f46e5, #06b6d4); /* 青系のグラデーション */
-  color: #ffffff;
+  min-height: 340px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 20px 0;
+  background: #8fb6dc url("img/hero-morning.svg") 15% 100% / cover no-repeat;
+  image-rendering: pixelated;
+  border-bottom: 6px solid var(--ink);
 }
 
-/* 丸いアイコン */
+[data-time="day"] .hero     { background-color: #4f9ee0; background-image: url("img/hero-day.svg"); }
+[data-time="evening"] .hero { background-color: #5b5a96; background-image: url("img/hero-evening.svg"); }
+[data-time="night"] .hero   { background-color: #141a3a; background-image: url("img/hero-night.svg"); }
+
+/* ゲームのタイトル画面のような窓 */
+.title-window {
+  text-align: center;
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  padding: 18px 28px 16px;
+}
+
+/* 四角いアイコン。clip-path で四隅を1段ずつ欠いて、ドット絵の角にする */
 .avatar {
-  width: 88px;
-  height: 88px;
-  margin: 0 auto 16px;
-  border-radius: 50%;          /* 正方形を丸にする */
-  background: rgba(255, 255, 255, 0.2);
+  width: 80px;
+  height: 64px;
+  margin: 0 auto 10px;
+  background: #6f9e60;         /* 葉っぱの緑 */
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;                    /* 2つの目の間隔 */
-  font-size: 40px;
-  font-weight: bold;
+  clip-path: polygon(0 8px, 8px 8px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 8px, 100% 8px,
+    100% calc(100% - 8px), calc(100% - 8px) calc(100% - 8px), calc(100% - 8px) 100%,
+    8px 100%, 8px calc(100% - 8px), 0 calc(100% - 8px));
 }
 
-/* 目（白目）。中に黒目(.pupil)を1つ持つ */
+/* 目（白目）。四角にして、中に黒目(.pupil)を1つ持つ */
 .eye {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
+  width: 24px;
+  height: 24px;
   background: #ffffff;
   position: relative;          /* 黒目を中央に絶対配置するための基準 */
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
 /* 黒目。JSがtransformで位置をずらしてカーソルを追いかけさせる */
 .pupil {
   width: 12px;
   height: 12px;
-  border-radius: 50%;
-  background: #1f2937;
+  background: var(--ink);
   position: absolute;
   top: 50%;
   left: 50%;
@@ -64,68 +114,215 @@ body {
 }
 
 .hero h1 {
-  font-size: 32px;
+  font-size: 36px;
+  font-weight: 400;            /* ドット文字は太字にするとつぶれるので普通の太さ */
+  line-height: 1.2;
+  letter-spacing: 0.08em;
 }
 
 .tagline {
-  margin-top: 8px;
-  opacity: 0.9;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--sub);
 }
 
 /* ---- 本文エリア ---- */
 main {
+  flex: 1;                     /* 余った高さは main が受け持つ */
+  width: 100%;
   max-width: 680px;            /* 横幅の上限。読みやすい幅に制限 */
   margin: 0 auto;             /* 中央寄せ */
-  padding: 32px 20px;
+  padding: 40px 20px 24px;
 }
 
-/* 各セクションを白いカードにする */
+/* 各セクションを、太い枠とずらした影のドット風カードにする */
 .card {
-  background: #ffffff;
-  border-radius: 12px;
-  padding: 24px;
-  margin-bottom: 20px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); /* うっすら影 */
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  padding: 22px 24px 24px;
+  margin-bottom: 28px;
 }
 
+/* 見出し。左にセクションごとの色（HTMLの style="--c: ..."）の四角いアイコンを付ける */
 .card h2 {
-  font-size: 20px;
-  margin-bottom: 12px;
-  color: #4f46e5;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.3;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
+.card h2::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  flex: none;
+  background: var(--c, var(--ink));
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+/* 箇条書きの「・」を小さな四角いドットに置き換える */
 .card ul {
-  padding-left: 20px;
+  list-style: none;
 }
 
 .card li {
+  position: relative;
+  padding-left: 20px;
   margin-bottom: 6px;
 }
 
-/* リンクの見た目 */
+.card li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.72em;
+  width: 8px;
+  height: 8px;
+  background: var(--c, var(--ink));
+}
+
+/* リンクの見た目：点線の下線。マウスを乗せると蛍光ペンを引いたようになる */
 a {
-  color: #4f46e5;
+  color: var(--link);
   text-decoration: none;
+  border-bottom: 2px dotted currentColor;
 }
 
 a:hover {
-  text-decoration: underline;
+  color: var(--ink);
+  background: var(--mark);
+}
+
+a:focus-visible {
+  outline: 3px dashed var(--link);
+  outline-offset: 3px;
+}
+
+/* ---- noteの新着：記事のサムネイル付きカードを2列に並べる ---- */
+.card .note-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+/* hidden 属性が付いているときは、上の display: grid より優先して隠す */
+.card .note-list[hidden] {
+  display: none;
+}
+
+.card .note-list li {
+  padding: 0;
+  margin: 0;
+}
+
+.card .note-list li::before {
+  display: none;
+}
+
+.note-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: var(--ink);
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.note-card:hover {
+  background: var(--mark);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+/* サムネイルは写真なので、ドット化せずなめらかに表示する */
+.note-card img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.91 / 1;      /* noteのサムネイルの縦横比 */
+  object-fit: cover;
+  border-bottom: 3px solid var(--ink);
+  image-rendering: auto;
+}
+
+.note-date {
+  padding: 8px 10px 0;
+  font-size: 12px;
+  color: var(--sub);
+}
+
+.note-title {
+  padding: 2px 10px 10px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.note-more {
+  text-align: right;
+  font-size: 15px;
+}
+
+/* ---- リンク集：ゲームのボタンのような四角いボタンを横に並べる ---- */
+.card .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.card .links li {
+  padding: 0;
+  margin: 0;
+}
+
+.card .links li::before {
+  display: none;               /* ボタンにするので四角いドットは消す */
+}
+
+.links a {
+  display: inline-block;
+  padding: 8px 16px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.links a:hover {
+  background: var(--mark);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--ink);
+}
+
+/* 押した瞬間にへこむ */
+.links a:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
 }
 
 /* ---- 作ったもの：ゲーム紹介カード ----
-   ゲーム本体と同じ「コーヒー色＋ドット絵」の雰囲気に寄せて、
-   ほかの白いカードの中で目立つようにしている */
+   ゲーム本体と同じ「コーヒー色＋ドット絵」の雰囲気。
+   カード全体が1つのリンク（a.game） */
 .game {
   display: block;
-  border-radius: 10px;
-  overflow: hidden;            /* 角丸からスクショがはみ出さないように */
+  border: 4px solid var(--ink);
+  border-bottom: 4px solid var(--ink);   /* 共通の a の点線の下線を上書き */
   background: #2a170c;         /* ゲームの枠線と同じこげ茶 */
   color: #f5e6cf;
-  text-decoration: none;
 }
 
 .game:hover {
-  text-decoration: none;
+  background: #2a170c;         /* 共通の a:hover の蛍光ペンを打ち消す */
+  color: #f5e6cf;
+}
+
+.game:focus-visible {
+  outline: 3px dashed var(--link);
+  outline-offset: 4px;
 }
 
 /* スクショ3枚を並べるエリア。背景はゲームと同じ方眼模様 */
@@ -135,6 +332,7 @@ a:hover {
   align-items: flex-end;
   gap: 4%;
   padding: 24px 16px 0;
+  border-bottom: 4px solid var(--ink);
   background-color: #e8d2b0;
   background-image:
     linear-gradient(rgba(42, 23, 12, 0.07) 1px, transparent 1px),
@@ -142,7 +340,8 @@ a:hover {
   background-size: 8px 8px;
 }
 
-/* スマホ画面っぽく見せる。下側はカード本体に沈ませて少し切る */
+/* スマホ画面っぽく見せる。下側はカード本体に沈ませて少し切る。
+   スクショは普通の写真なので、ここはドット化せずなめらかに縮小する */
 .game-shots img {
   width: 28%;
   height: auto;
@@ -151,8 +350,8 @@ a:hover {
   object-position: top;
   border: 4px solid #2a170c;
   border-bottom: 0;
-  border-radius: 8px 8px 0 0;
-  transition: transform 0.2s;
+  image-rendering: auto;
+  transition: transform 0.15s steps(3);   /* steps でカクカク動かす */
 }
 
 /* 真ん中（マップ）を大きく、両脇を少し傾ける */
@@ -175,7 +374,8 @@ a:hover {
 }
 
 .game-body h3 {
-  font-size: 22px;
+  font-size: 24px;
+  font-weight: 400;
   margin: 2px 0 8px;
   color: #f2b632;              /* ゲーム内の金色 */
 }
@@ -184,21 +384,23 @@ a:hover {
   font-size: 15px;
 }
 
+/* 特徴タグ。共通の箇条書きのドットは使わない */
 .card .game-tags {
-  list-style: none;
-  padding: 0;
-  margin: 14px 0 18px;
+  margin: 14px 0 20px;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .card .game-tags li {
   margin: 0;
-  padding: 2px 10px;
+  padding: 1px 10px;
   font-size: 13px;
   border: 2px solid #6b4a30;
-  border-radius: 4px;
+}
+
+.card .game-tags li::before {
+  display: none;
 }
 
 /* ゲーム内のボタンと同じオレンジ＋ドット風の影 */
@@ -207,19 +409,94 @@ a:hover {
   padding: 10px 22px;
   background: #ff5a36;
   color: #ffffff;
-  font-weight: bold;
+  font-size: 18px;
   border: 3px solid #000000;
-  box-shadow: 0 4px 0 #000000;
-  transition: transform 0.1s;
+  box-shadow: 0 5px 0 #000000;
+  transition: transform 0.1s steps(2);
 }
 
 .game:hover .game-play {
   transform: translateY(-2px);
 }
 
-.game:focus-visible {
-  outline: 3px solid #06b6d4;
-  outline-offset: 3px;
+/* 先頭の「▶」だけ色を変えて、ゲームの「PRESS START」っぽく */
+.game-play::first-letter {
+  color: #fff3a6;
+}
+
+/* ---- フッター ---- */
+/* 上辺に草の芽（6pxの四角を間隔をあけて並べたもの）を生やして、風景の地面とつなげる */
+footer {
+  position: relative;
+  margin-top: 24px;
+  padding: 28px 20px 32px;
+  text-align: center;
+  font-size: 14px;
+  color: #f3ead7;
+  background: #5d8a52;
+  border-top: 6px solid var(--ink);
+}
+
+footer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  --grass: #6f9e60;            /* 草の色。夕方・夜は下で上書きする */
+  top: -18px;                  /* 枠線6px＋草12px ぶん上に出す */
+  height: 12px;
+  background:
+    /* 下段：すき間なく続く草 */
+    linear-gradient(var(--grass), var(--grass)) 0 6px / 100% 6px no-repeat,
+    /* 上段：6px幅の芽を、30pxごとに2本ずつ */
+    repeating-linear-gradient(90deg, var(--grass) 0 6px, transparent 6px 12px, var(--grass) 12px 18px, transparent 18px 30px) 0 0 / 100% 6px no-repeat;
+}
+
+/* フッターの草も、夕方と夜は風景に合わせて暗くする */
+[data-time="evening"] footer         { background: #4a6640; }
+[data-time="evening"] footer::before { --grass: #5a7a4c; }
+[data-time="night"] footer           { background: #1c3324; }
+[data-time="night"] footer::before   { --grass: #24402e; }
+
+.visitor-badge {
+  margin-top: 10px;
+}
+
+.visitor-badge img {
+  image-rendering: auto;       /* 外部のバッジ画像は普通に表示 */
+  border: 3px solid var(--ink);
+}
+
+/* ---- スマホなど狭い画面 ---- */
+@media (max-width: 480px) {
+  .hero {
+    min-height: 300px;
+    padding-top: 28px;
+  }
+
+  .title-window {
+    padding: 14px 18px 12px;
+  }
+
+  .hero h1 {
+    font-size: 30px;
+  }
+
+  .card {
+    padding: 18px 18px 20px;
+  }
+
+  .game-body {
+    padding: 16px 16px 20px;
+  }
+
+  .game-body h3 {
+    font-size: 20px;
+  }
+
+  .card .note-list {
+    grid-template-columns: 1fr;   /* スマホでは1列 */
+  }
 }
 
 /* 動きを減らす設定のユーザーにはアニメーションしない */
@@ -229,16 +506,3 @@ a:hover {
     transition: none;
   }
 }
-
-/* ---- フッター ---- */
-footer {
-  text-align: center;
-  padding: 24px;
-  color: #6b7280;
-  font-size: 14px;
-}
-
-.visitor-badge {
-  margin-top: 8px;
-}
-

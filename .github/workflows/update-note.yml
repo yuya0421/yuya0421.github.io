@@ -1,0 +1,36 @@
+# noteの新着記事を毎朝取りに行き、data/notes.json が変わっていればコミットする。
+# コミットされると GitHub Pages が自動で公開し直すので、トップページの「noteの新着」が更新される。
+name: noteの新着を更新
+
+on:
+  schedule:
+    - cron: "0 21 * * *"   # 毎日 21:00 UTC ＝ 日本時間 朝6:00
+  workflow_dispatch:        # GitHubの「Actions」タブから手動でも実行できる
+
+permissions:
+  contents: write           # notes.json をコミットするために必要
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: noteのRSSから notes.json を作る
+        run: python scripts/fetch_note.py
+
+      - name: 変わっていればコミットしてpush
+        run: |
+          if [ -z "$(git status --porcelain -- data/notes.json)" ]; then
+            echo "変更なし"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/notes.json
+          git commit -m "noteの新着を更新"
+          git push

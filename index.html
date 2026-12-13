@@ -8,36 +8,69 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- ブラウザのタブに表示されるページのタイトル -->
   <title>丁寧な生活</title>
+  <!-- 検索結果やSNSで表示される説明文 -->
+  <meta name="description" content="いろいろなことに興味を持ち、丁寧に見て、暮らしを少し豊かにするための個人サイト。作ったものやnoteの記事をまとめています。" />
+  <!-- SNS（X・LINE・Facebookなど）でURLを共有したときのカード表示（OGP）。
+       画像はURLを「https://〜」から全部書く必要がある -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="丁寧な生活" />
+  <meta property="og:title" content="丁寧な生活" />
+  <meta property="og:description" content="いろいろなことに興味を持ち、丁寧に見て、暮らしを少し豊かにするための個人サイト。作ったものやnoteの記事をまとめています。" />
+  <meta property="og:url" content="https://yuya0421.github.io/yuya0421.github.op/" />
+  <meta property="og:image" content="https://yuya0421.github.io/yuya0421.github.op/img/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta name="twitter:card" content="summary_large_image" />
   <!-- 見た目（デザイン）を別ファイル style.css から読み込みます。
        ?v= の日付は style.css を変えるたびに更新する（ブラウザに古いCSSが残るのを防ぐため） -->
-  <link rel="stylesheet" href="style.css?v=20261212" />
+  <link rel="stylesheet" href="style.css?v=20261213" />
+  <!-- ドット文字のフォント（Google Fonts の DotGothic16）。日本語もドットで表示できる -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" />
+  <!-- 今の時間帯（朝・昼・夕方・夜）を <html data-time="..."> に入れる。
+       ヘッダーの風景が時間で変わる。朝の絵が一瞬見えるちらつきを防ぐため、本文より前の<head>で実行する -->
+  <script>
+    (function () {
+      var h = new Date().getHours();
+      var t = h >= 5 && h < 10 ? "morning" : h >= 10 && h < 16 ? "day" : h >= 16 && h < 19 ? "evening" : "night";
+      document.documentElement.setAttribute("data-time", t);
+    })();
+  </script>
+  <!-- タブに表示される小さなアイコン（ドット絵の家） -->
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
 </head>
 
 <body>
-  <!-- ページ上部のヘッダー部分 -->
+  <!-- ページ上部のヘッダー。背景はドット絵の風景（img/hero-scene.svg） -->
   <header class="hero">
-    <!-- ↓ アイコンの丸。マウスを動かすと中の黒目がカーソルを追いかけます -->
-    <div class="avatar">
-      <span class="eye"><span class="pupil"></span></span>
-      <span class="eye"><span class="pupil"></span></span>
+    <!-- ゲームのタイトル画面のような窓 -->
+    <div class="title-window">
+      <!-- ↓ 四角いアイコン。マウスを動かすと中の黒目がカーソルを追いかけます -->
+      <div class="avatar">
+        <span class="eye"><span class="pupil"></span></span>
+        <span class="eye"><span class="pupil"></span></span>
+      </div>
+      <h1>丁寧な生活</h1>
+      <p class="tagline">気になったことを、ていねいに。</p>
     </div>
-    <h1>丁寧な生活</h1>
-    <p class="tagline">Web学習中 / 個人サイトを育てています</p>
   </header>
 
   <!-- メインの本文 -->
   <main>
     <!-- 自己紹介セクション -->
-    <section class="card">
+    <section class="card" style="--c: #f6b94e">
       <h2>はじめまして</h2>
       <p>
-        このサイトは、Web制作とGitHubの勉強のために作った個人ホームページです。
-        少しずつ機能を足しながら育てていく予定です。
+        いろいろなことに興味を持ち、気になったら調べたり、手を動かして作ったりしています。
+        ひとつひとつを丁寧に見ていくことで、毎日の暮らしを少しずつ豊かにしていくのが目標です。
+        ここには、作ったものや書いた文章を置いていきます。
       </p>
     </section>
 
     <!-- できること・興味リスト -->
-    <section class="card">
+    <section class="card" style="--c: #6f9e60">
       <h2>興味のあること</h2>
       <ul>
         <li>Webサイト制作（HTML / CSS / JavaScript）</li>
@@ -48,7 +81,7 @@
 
     <!-- 作ったもの。sharoushi-quest/ フォルダに置いたゲームなどへのリンク -->
     <!-- カード全体が1つのリンク。スクショは sharoushi-quest/img/ に置いている -->
-    <section class="card">
+    <section class="card" style="--c: #b65a3e">
       <h2>作ったもの</h2>
       <a class="game" href="sharoushi-quest/">
         <div class="game-shots">
@@ -74,11 +107,18 @@
       </a>
     </section>
 
+    <!-- noteの新着記事。中身は note.js が data/notes.json から作る -->
+    <section class="card" style="--c: #249f80">
+      <h2>noteの新着</h2>
+      <ul class="note-list" id="note-list" hidden></ul>
+      <p class="note-more"><a href="https://note.com/chige18" target="_blank" rel="noopener">noteで記事をすべて読む ▶</a></p>
+    </section>
+
     <!-- リンク集。SNSやGitHubのURLをあとで入れてください -->
-    <section class="card">
+    <section class="card" style="--c: #8fb6dc">
       <h2>リンク</h2>
       <ul class="links">
-        <li><a href="https://github.com/" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://github.com/yuya0421" target="_blank" rel="noopener">GitHub</a></li>
         <li><a href="https://note.com/chige18" target="_blank" rel="noopener">note</a></li>
       </ul>
     </section>
@@ -94,6 +134,8 @@
   </footer>
 
   <!-- カーソルを追いかける目のアニメーション処理 -->
-  <script src="script.js"></script>
+  <script src="script.js?v=20261213"></script>
+  <!-- noteの新着記事を並べる処理 -->
+  <script src="note.js?v=20261213"></script>
 </body>
 </html>
