@@ -3,3 +3,6 @@
 
 # Claudeアーティファクトの作業フォルダ（公開用は coffee-note/ にコピー済み）
 アーティファクト/
+
+# コーヒーノートの更新版の受け取り場所（公開用は coffee-note/ にコピーする）
+coffee-note-artifact/

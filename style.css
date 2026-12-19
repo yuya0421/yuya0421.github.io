@@ -419,39 +419,46 @@ a:focus-visible {
   transform: translateY(-2px);
 }
 
-/* ---- コーヒーノートのカード：アプリと同じエスプレッソ色＋チェリーの赤 ---- */
+/* ---- コーヒーノートのカード：アプリと同じ紺の文字色＋空色のアクセント ---- */
 .game + .game {
   margin-top: 24px;            /* カードが2枚以上並ぶときのすき間 */
 }
 
 .coffee,
 .coffee:hover {
-  background: #3a2116;
-  color: #ffffff;
+  background: #1e2a44;         /* アプリの文字色の紺 */
+  color: #eef1f8;
 }
 
 .coffee .game-shots {
-  background: #f8f3ef;         /* アプリの明るいパネル色。方眼模様はなし */
+  background: #eaf5fe;         /* アプリの淡い空色。方眼模様はなし */
 }
 
 .coffee .game-shots img {
-  border-color: #22160f;
+  border-color: #1e2a44;
 }
 
 .coffee .game-label {
-  color: #ffffffb0;
+  color: #a7b0c6;
 }
 
 .coffee .game-body h3 {
   color: #ffffff;
+  padding-left: 12px;
+  border-left: 6px solid #44a8f4;   /* アプリの見出しと同じ空色の縦線 */
 }
 
 .card .coffee .game-tags li {
-  border-color: #ffffff55;
+  border-color: #7a97df;
 }
 
 .coffee .game-play {
-  background: #d2233b;
+  background: #44a8f4;
+  color: #1e2a44;
+}
+
+.coffee .game-play::first-letter {
+  color: #ffffff;
 }
 
 /* 先頭の「▶」だけ色を変えて、ゲームの「PRESS START」っぽく */

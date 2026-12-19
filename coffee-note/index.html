@@ -23,73 +23,74 @@
 /* VOICE everyday: a personal tasting notebook used one-handed at a café
    IDEA a roaster's cupping card and a coffee-belt passport: each cup fills in the map
    PICTURE the coffee-belt map, producing countries filled by cups drunk, roast-coloured
-   COLOUR espresso-brown band, white ground, coffee-cherry red accent, roast ramp for the map
-   TYPE Zen Kaku Gothic New, 900 for titles and figures, 400/500 for text
-   LAYOUT phone: brown band, one view at a time, bottom tab bar; laptop: tabs in the band, wider panels */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15100c);--ink:light-dark(#22160f,#f2e9e1);--mut:light-dark(#76665b,#b2a396);--line:light-dark(#e9ded5,#3a2c23);--panel:light-dark(#f8f3ef,#1f1712);--band:light-dark(#3a2116,#2a1810);--sel:light-dark(#b9601a,#f2a24e);--selInk:light-dark(#ffffff,#1c1009);--cherry:light-dark(#d2233b,#ff6075);--land:light-dark(#ebe6e2,#2a221d);--belt:light-dark(#d6d2cf,#3a3532);--m1:light-dark(#efbf86,#6e4528);--m2:light-dark(#d9a46d,#86573a);--m3:light-dark(#b6773f,#b07a4e);--m4:light-dark(#874c22,#d6a16f);--m5:light-dark(#4b2812,#f5cf9f)}
+   COLOUR brand: #FAFBFE ground, #1E2A44 ink, sky #44A8F4 lines/fills, periwinkle and lavender support; blue ramp for the map
+   TYPE Zen Kaku Gothic New, 700 for titles and headings, 400/500 for text (DotGothic16 only in the level game)
+   LAYOUT phone: light header with a sky rule, one view at a time, bottom tab bar; laptop: tabs in the band, wider panels */
+:root{color-scheme:light dark;--bg:light-dark(#FAFBFE,#141B2D);--ink:light-dark(#1E2A44,#EEF1F8);--mut:light-dark(#55607A,#A7B0C6);--line:light-dark(#D9DEEA,#2D3854);--panel:light-dark(#F2EFF9,#1C2540);--sky:light-dark(#EAF5FE,#18233D);--band:var(--bg);--main:#44A8F4;--sub:#7A97DF;--accent:#D0C4E5;--sel:#44A8F4;--selInk:#1E2A44;--cherry:light-dark(#1769AA,#7CC3F8);--land:light-dark(#F2EFF9,#222C47);--belt:light-dark(#D9DEEA,#34405F);--m1:light-dark(#D0C4E5,#3C4A78);--m2:light-dark(#7A97DF,#5A6FB5);--m3:light-dark(#44A8F4,#7A97DF);--m4:light-dark(#1769AA,#44A8F4);--m5:light-dark(#1E2A44,#BFE2FC)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
-header{background:var(--band);color:#fff;padding:max(18px,env(safe-area-inset-top)) max(5vw,16px) 18px}
+header{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line);padding:max(18px,env(safe-area-inset-top)) max(5vw,16px) 18px}
 .hd{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:end;gap:12px 28px}
-h1{font-size:clamp(28px,6vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:900;flex:1 1 auto}
+h1{font-size:clamp(26px,6vw,36px);line-height:1.2;margin:0;padding-left:14px;border-left:8px solid var(--main);font-weight:700;flex:1 1 auto}
 .stats{display:flex;gap:22px}
-.stat b{display:block;font-size:28px;line-height:1;font-weight:900}
-.stat span{font-size:13px;opacity:.8}
-.home{flex-basis:100%;color:#ffffffb0;font-size:13px;text-decoration:none;margin-bottom:-6px}.home:hover{color:#fff;text-decoration:underline}
-nav{display:flex;background:var(--band);border-top:1px solid #ffffff22;position:fixed;left:0;right:0;bottom:0;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
-nav a{flex:1;text-align:center;color:#ffffffb0;text-decoration:none;padding:12px 4px 13px;font-weight:700;font-size:15px;min-height:52px}
-nav a[aria-current=page]{color:#fff;box-shadow:inset 0 3px 0 var(--cherry)}
+.stat b{display:block;font-size:28px;line-height:1;font-weight:700}
+.stat span{font-size:13px;color:var(--mut)}
+.home{flex-basis:100%;color:var(--mut);font-size:13px;text-decoration:none;margin-bottom:-6px}.home:hover{color:var(--ink);text-decoration:underline}
+#nav a[hidden]{display:none}
+nav{display:flex;background:var(--bg);border-top:1px solid var(--line);position:fixed;left:0;right:0;bottom:0;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;color:var(--mut);border-top:3px solid transparent;text-decoration:none;padding:12px 4px 13px;font-weight:700;font-size:15px;min-height:52px}
+nav a[aria-current=page]{color:var(--ink);border-top-color:var(--main)}
 main{max-width:1100px;margin:0 auto;padding:18px max(5vw,16px) 110px}
 .status{font-size:13px;color:var(--mut);margin:0 0 12px}
 .status.warn{color:var(--cherry)}
 section[hidden]{display:none}
-h2{font-size:24px;line-height:1.1;margin:4px 0 14px;font-weight:900}
+h2{font-size:24px;line-height:1.1;margin:4px 0 14px;font-weight:700}
 .form{display:grid;gap:18px;max-width:640px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 label,.lab{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
 .req{color:var(--cherry);margin-left:4px}
 .opt{color:var(--mut);font-weight:400;font-size:13px;margin-left:6px}
-input,select,textarea{width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);min-height:46px}
+input,select,textarea{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:46px}
 textarea{resize:vertical;min-height:64px}
 input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--cherry) 45%,transparent);outline-offset:1px}
 .err{border-color:var(--cherry)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:500;cursor:pointer}
+.chips button{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:500;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--selInk);font-weight:700}
 .chips button[aria-pressed=true]::before{content:"✓ "}
 .stars{display:flex;gap:4px}
 .stars button{width:48px;height:48px;border:0;background:none;font-size:34px;line-height:1;color:var(--line);cursor:pointer;padding:0}
-.stars button.on{color:var(--cherry)}
+.stars button.on{color:var(--main)}
 .stars button.pop{animation:pop .25s}
 @keyframes pop{50%{transform:scale(1.25)}}
 @media(prefers-reduced-motion:reduce){.stars button.pop{animation:none}}
 .again button{min-width:64px;font-size:18px}
-.key{border:2px solid var(--sel);border-radius:16px;padding:14px 14px 16px;margin:0;display:grid;gap:18px;background:color-mix(in srgb,var(--sel) 7%,var(--bg))}
-.key legend{font-weight:900;font-size:17px;padding:0 6px}
+.key{border:0;border-left:6px solid var(--main);border-radius:0;padding:6px 0 8px 16px;margin:0;display:grid;gap:18px;background:none}
+.key legend{font-weight:700;font-size:17px;padding:0 6px}
 .key legend .opt{display:block;margin:0;font-size:12px}
 .fsel{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;min-height:20px}
 .fsel .hint{font-size:13px;color:var(--mut)}
-.fsel button{min-height:36px;padding:4px 10px 4px 12px;border-radius:999px;border:0;background:var(--g);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.fsel button{min-height:36px;padding:4px 10px 4px 12px;border-radius:8px;border:0;background:var(--sel);color:var(--selInk);font-weight:700;font-size:14px;cursor:pointer}
 .fsel button::after{content:"×";margin-left:6px;opacity:.75}
 .ftabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-.ftabs button{flex:none;min-height:40px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px}
+.ftabs button{flex:none;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px}
 .ftabs button i{width:10px;height:10px;border-radius:50%;background:var(--g)}
-.ftabs button[aria-selected=true]{border-color:var(--g);background:color-mix(in srgb,var(--g) 14%,var(--bg))}
-.fwords{margin:8px 0 10px;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--g) 9%,var(--bg))}
+.ftabs button[aria-selected=true]{border-color:var(--main);background:var(--sky)}
+.fwords{margin:8px 0 10px;padding:10px;border-radius:8px;background:var(--sky)}
 .fwords button{min-height:40px;font-size:15px}
-.fwords button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
-.tag.ftag{color:#fff;background:var(--g);border-color:var(--g)}
+.fwords button[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--selInk);font-weight:700}
+.tag.ftag{color:var(--ink);background:var(--panel);border-color:var(--panel)}
 .rhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .rhead .lab{margin:0}
 .rname{font-weight:700;color:var(--cherry);flex:1}
-.unk{min-height:36px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-size:14px;cursor:pointer}
+.unk{min-height:36px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:14px;cursor:pointer}
 .unk[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--selInk);font-weight:700}
 .roast{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
-.roast button{height:48px;border:1px solid #ffffff26;border-radius:8px;background:var(--c);cursor:pointer;padding:0;transition:transform .15s}
+.roast button{height:48px;border:1px solid var(--line);border-radius:8px;background:var(--c);cursor:pointer;padding:0;transition:transform .15s}
 .roast button[aria-pressed=true]{outline:3px solid var(--cherry);outline-offset:2px;transform:translateY(-3px)}
 .roast button:first-child{border-radius:14px 8px 8px 14px}.roast button:last-child{border-radius:8px 14px 14px 8px}
 .rgrp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px;font-size:13px;color:var(--mut);text-align:center}
@@ -98,46 +99,46 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 details{border-top:1px solid var(--line);padding-top:12px}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 details .form{margin-top:10px}
-.bar{position:sticky;bottom:64px;display:flex;gap:10px;padding:10px 0;background:linear-gradient(transparent,var(--bg) 30%)}
-.btn{min-height:50px;padding:0 22px;border-radius:12px;border:0;font-weight:700;font-size:17px;cursor:pointer}
-.pri{background:var(--cherry);color:#fff;flex:1}
-.sec{background:var(--panel);border:1.5px solid var(--line)}
+.bar{position:sticky;bottom:64px;display:flex;gap:10px;padding:10px 0;background:var(--bg);border-top:1px solid var(--line)}
+.btn{min-height:50px;padding:0 22px;border-radius:8px;border:0;font-weight:700;font-size:17px;cursor:pointer}
+.pri{background:var(--main);color:var(--ink);flex:1}
+.sec{background:var(--panel);border:1px solid var(--line)}
 .del{background:none;color:var(--cherry);border:1.5px solid currentColor}
 .filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}
 .filters input{grid-column:1/-1}
 .list{display:grid;gap:12px}
 @media(min-width:760px){.list{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.card{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg);text-align:left;cursor:pointer;width:100%}
+.card{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--bg);text-align:left;cursor:pointer;width:100%}
 .card:hover{border-color:var(--mut)}
 .meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mut)}
-.meta .st{color:var(--cherry);white-space:nowrap;font-size:15px}
-.card h3{font-size:20px;margin:4px 0 6px;line-height:1.25;font-weight:900}
+.meta .st{color:var(--ink);white-space:nowrap;font-size:15px}
+.card h3{font-size:20px;margin:4px 0 6px;line-height:1.25;font-weight:700}
 .card h3 small{font-size:15px;font-weight:500;color:var(--mut)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.tag{font-size:13px;padding:2px 9px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.tag{font-size:13px;padding:2px 9px;border-radius:8px;background:var(--panel);border:1px solid var(--line)}
 .ag{font-weight:700}
 .tn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;font-size:14px;border-top:1px dashed var(--line);padding-top:8px}
 .tn b{display:block;font-size:13px;color:var(--mut);font-weight:500}
-.empty{padding:28px 18px;border:1.5px dashed var(--line);border-radius:14px;text-align:center;color:var(--mut)}
+.empty{padding:28px 18px;border:1.5px dashed var(--line);border-radius:8px;text-align:center;color:var(--mut)}
 .tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
-.vtree{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1.5px solid var(--line);border-radius:16px;background:var(--panel);padding:6px 0;margin-bottom:12px}
+.vtree{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:6px 0;margin-bottom:12px}
 #vsvg{display:block;margin:0 auto}
 #vsvg text{font-family:inherit;dominant-baseline:central;text-anchor:middle}
 #vsvg .vt{font-size:14px;font-weight:700;fill:var(--ink)}
 #vsvg .vs{font-size:12px;fill:var(--mut)}
 #vsvg .vn rect{fill:var(--bg);stroke:var(--line);stroke-width:1}
-#vsvg .vn.sp rect{fill:color-mix(in srgb,#2f7d86 12%,var(--bg));stroke:#2f7d86}
+#vsvg .vn.sp rect{fill:var(--panel);stroke:var(--sub)}
 #vsvg .vn.x rect{stroke-dasharray:4 3}
-#vsvg .vn.on rect{fill:color-mix(in srgb,var(--sel) 18%,var(--bg));stroke:var(--sel);stroke-width:2}
+#vsvg .vn.on rect{fill:var(--sky);stroke:var(--sel);stroke-width:2}
 #vsvg .vn.on .vs{fill:var(--ink)}
 #vsvg .vn.hit{cursor:pointer}
 #vsvg .vn.sel rect{stroke:var(--cherry);stroke-width:3}
 #vsvg .ve{fill:none;stroke:var(--mut);stroke-width:1.2}
 .mapwrap{display:grid;gap:18px}
 .chat{display:grid;gap:10px;margin:14px 0;max-width:760px}
-.msg{padding:12px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.65;max-width:92%}
+.msg{padding:12px 14px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.65;max-width:92%}
 .msg.u{justify-self:end;background:var(--sel);color:var(--selInk)}
-.msg.a{justify-self:start;background:var(--panel);border:1.5px solid var(--line)}
+.msg.a{justify-self:start;background:var(--panel);border:1px solid var(--line)}
 .msg.a.wait{color:var(--mut)}
 .msg.err{border-color:var(--cherry);color:var(--cherry)}
 .cform{display:grid;gap:8px;max-width:760px;position:sticky;bottom:64px;background:var(--bg);padding:8px 0}
@@ -146,21 +147,35 @@ details .form{margin-top:10px}
 .rcp{display:grid;gap:18px;margin-bottom:16px}
 @media(min-width:860px){.rcp{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
 .rctl{display:grid;gap:14px}
-.rsum{border:2px solid var(--sel);border-radius:16px;padding:16px;background:color-mix(in srgb,var(--sel) 8%,var(--bg))}
-.rsum .big{font-size:clamp(28px,7vw,40px);font-weight:900;line-height:1.1}
+.rsum{border:0;border-left:6px solid var(--main);border-radius:0;padding:16px 16px 16px 20px;background:var(--panel)}
+.rsum .big{font-size:clamp(28px,7vw,40px);font-weight:700;line-height:1.1}
 .rsum .big small{font-size:18px;font-weight:700;color:var(--mut)}
 .rsum dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:12px 0 0;font-size:15px}
 .rsum dt{color:var(--mut)}.rsum dd{margin:0;font-weight:700}
-.rtimer{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;align-items:center;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px;background:var(--panel);position:sticky;top:0;z-index:3}
-.rclock{font-size:clamp(40px,11vw,56px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1;grid-row:span 2}
+.rtimer{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px;background:var(--panel);position:sticky;top:0;z-index:3}
+.rclock{font-size:clamp(40px,11vw,56px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1;grid-row:span 2}
 .rnext{font-size:15px;font-weight:700}
 .rbtns{display:flex;gap:8px}.rbtns .btn{min-height:44px;padding:0 16px;font-size:15px;flex:none}
+.rpie{display:grid;gap:14px;align-items:center;margin-bottom:8px}
+@media(min-width:620px){.rpie{grid-template-columns:240px minmax(0,1fr)}}
+#rPie{width:min(240px,70vw);justify-self:center;display:block}
+#rPie path{stroke:var(--bg);stroke-width:3;transition:opacity .2s}
+#rPie path.done{opacity:.35}#rPie path.now{stroke:var(--ink);stroke-width:3}
+#rPie text{fill:var(--ink);font-weight:700;text-anchor:middle}
+#rPie .pl{font-size:13px;fill:#1E2A44}#rPie .pl.dk{fill:#fff}
+.rleg{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.rleg li{display:grid;grid-template-columns:14px 44px minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;padding:9px 8px;border-radius:10px;border-bottom:1px solid var(--line)}
+.rleg .sw{width:14px;height:14px;border-radius:4px;align-self:center}
+.rleg .t{font-variant-numeric:tabular-nums;font-weight:700}
+.rleg .a{font-size:14px}.rleg .a b{font-size:15px}
+.rleg .g{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.rleg li.now{background:var(--sky)}.rleg li.done{color:var(--mut)}
 .rtab{width:100%;border-collapse:collapse;font-size:15px}
 .rtab th{text-align:left;color:var(--mut);font-weight:500;font-size:13px;padding:6px 8px;border-bottom:1.5px solid var(--line)}
 .rtab td{padding:10px 8px;border-bottom:1px solid var(--line)}
 .rtab td:nth-child(-n+3){white-space:nowrap;font-variant-numeric:tabular-nums}
-.rtab td:nth-child(3){font-weight:900;font-size:18px}
-.rtab tr.now td{background:color-mix(in srgb,var(--sel) 18%,var(--bg))}
+.rtab td:nth-child(3){font-weight:700;font-size:18px}
+.rtab tr.now td{background:var(--sky)}
 .rtab tr.done td{color:var(--mut)}
 .rtips{padding-left:1.2em;display:grid;gap:6px;font-size:15px}
 .scroll{overflow-x:auto}
@@ -205,7 +220,7 @@ details .form{margin-top:10px}
 .xplist span:nth-child(even){text-align:right;color:var(--pa);white-space:nowrap}
 @media(max-width:600px){.sprite{width:96px;height:96px}.hero{gap:12px}.px{padding:12px}}
 @media(min-width:900px){.mapwrap{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}}
-.mapbox{border-radius:16px;background:var(--panel);padding:10px;border:1.5px solid var(--line)}
+.mapbox{border-radius:8px;background:var(--panel);padding:10px;border:1px solid var(--line)}
 #map{display:block;width:100%;height:auto}
 #map path{fill:var(--land);stroke:var(--bg);stroke-width:.6;vector-effect:non-scaling-stroke}
 #map path.belt{fill:var(--belt)}
@@ -213,7 +228,7 @@ details .form{margin-top:10px}
 #map .hit{cursor:pointer}
 #map .sel{stroke:var(--cherry);stroke-width:2.5}
 #map circle{stroke:var(--bg);stroke-width:1.5;vector-effect:non-scaling-stroke}
-#map circle.rd{fill:var(--cherry);stroke:#fff;stroke-width:1.5}
+#map circle.rd{fill:var(--ink);stroke:var(--bg);stroke-width:1.5}
 #map circle.rd.on{stroke:var(--ink);stroke-width:2.5}
 #map circle.rd{pointer-events:none}
 .views{margin:0 0 10px}
@@ -222,7 +237,7 @@ details .form{margin-top:10px}
 @media(max-width:600px){.mapbox{margin-inline:-10px;padding:8px 6px}}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:10px;align-items:center}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
-.info{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);font-size:15px}
+.info{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:15px}
 .info b{font-size:18px}
 .rank{display:grid;gap:14px}
 .rk{display:grid;grid-template-columns:minmax(6.5em,auto) minmax(0,1fr) auto;gap:4px 10px;align-items:center}
@@ -233,17 +248,138 @@ details .form{margin-top:10px}
 .rk .rg{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
 h3.sub{font-size:17px;margin:22px 0 10px}
 .todo{display:flex;flex-wrap:wrap;gap:6px}
-#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;z-index:9;max-width:calc(100% - 32px);font-size:15px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:flex;gap:14px;align-items:center;z-index:9;max-width:calc(100% - 32px);font-size:15px}
 #toast[hidden]{display:none}
 #toast button{background:none;border:0;color:var(--cherry);font-weight:700;min-height:36px;cursor:pointer}
 #csvbox{width:100%;min-height:120px;font-size:13px;margin-top:10px}
 @media(min-width:900px){
 nav{position:static;max-width:1100px;margin:14px auto 0;background:none;border:0;padding:0;justify-content:flex-start;gap:6px}
-header nav a{flex:none;padding:8px 18px;border-radius:999px;min-height:40px;font-size:15px}
-header nav a[aria-current=page]{background:#ffffff1f;box-shadow:none}
+header nav a{flex:none;padding:8px 16px;border-radius:0;border-top:0;border-bottom:3px solid transparent;min-height:40px;font-size:15px}
+header nav a[aria-current=page]{border-bottom-color:var(--main)}
 main{padding-bottom:60px}
 .bar{bottom:0}
 #toast{bottom:24px}}
+
+/* ---- note style: rules and underlines, no boxes ---- */
+input,select,textarea{border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;padding:10px 0;min-height:44px}
+select{padding-right:22px}
+textarea{border:1px solid var(--line);border-left:3px solid var(--main);padding:10px 12px;background:transparent}
+input:focus,select:focus,textarea:focus{outline:0;border-bottom:2px solid var(--main)}
+.err{border-bottom-color:var(--cherry);border-bottom-width:2px}
+.chips{gap:2px 18px}
+.chips button,.unk{min-height:44px;padding:8px 0 6px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mut);font-weight:500}
+.chips button:hover,.unk:hover{color:var(--ink)}
+.chips button[aria-pressed=true],.unk[aria-pressed=true]{background:none;color:var(--ink);border-bottom-color:var(--main);font-weight:700}
+.chips button[aria-pressed=true]::before{content:none}
+#nHide{color:var(--ink)}#nHide::before{content:"□ "}#nHide[aria-pressed=true]::before{content:"■ ";color:var(--cherry)}#nHide[aria-pressed=true]{border-bottom-color:transparent}
+.unk{min-height:36px;padding:4px 0}
+.again button{min-width:40px;font-size:20px}
+.fwords{background:none;padding:6px 0 4px;margin:4px 0 8px;border-bottom:1px solid var(--line)}
+.ftabs{gap:16px;border-bottom:1px solid var(--line);padding-bottom:0}
+.ftabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:6px 0;color:var(--mut);margin-bottom:-1px}
+.ftabs button[aria-selected=true]{background:none;border-bottom-color:var(--main);color:var(--ink)}
+.ftabs button i{width:7px;height:7px}
+.fsel button{background:none;color:var(--cherry);border-radius:0;padding:4px 0;min-height:32px;font-weight:700}
+.fsel button::after{color:var(--mut)}
+.stars{gap:2px}.stars button{width:40px;height:44px;font-size:26px;color:var(--line)}.stars button.on{color:var(--ink)}
+.roast{gap:2px}.roast button{height:22px;border-radius:0!important;border:0}
+.roast button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:3px;transform:none}
+.rgrp span{border-top:1px solid var(--line)}
+.key{border-left:3px solid var(--main);padding:2px 0 6px 16px}
+.btn{border-radius:0;min-height:48px}
+.pri{background:none;color:var(--ink);border-bottom:3px solid var(--main);font-weight:700;text-align:left;padding:0 2px}
+.pri::after{content:"  →"}
+.sec{background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font-weight:500;padding:0 2px}
+.sec:hover{border-bottom-color:var(--ink)}
+.del{border:0;border-bottom:1px solid currentColor;padding:0 2px}
+.bar{gap:24px}
+.list{gap:0}
+@media(min-width:760px){.list{gap:0 32px}}
+.card{border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0;background:none}
+.card:hover{border-color:var(--line)}
+.card:hover h3{text-decoration:underline;text-decoration-color:var(--main);text-decoration-thickness:2px;text-underline-offset:4px}
+.meta .st{color:var(--ink);letter-spacing:1px}
+.tags{gap:4px 12px}
+.tag{background:none;border:0;border-radius:0;padding:0;color:var(--mut)}
+.tag.ftag{background:none;border:0;color:var(--cherry)}
+.tag.ftag::before{content:"#"}
+.tn{border-top:1px dotted var(--line)}
+.empty{border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0}
+.mapbox{border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:none;padding:10px 0}
+.info{border:0;border-left:3px solid var(--main);border-radius:0;background:none;padding:4px 0 4px 14px}
+.rk .tr,.rk .fl{border-radius:0;height:6px}
+.vtree{border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:none}
+#vsvg .vn rect{rx:2px}
+.rsum{background:none;border-left:3px solid var(--main);padding:4px 0 4px 18px}
+.rtimer{border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--bg);padding:12px 0}
+.rbtns{gap:20px}.rbtns .btn{padding:0 2px}
+.rleg li{border-radius:0}
+.msg{border-radius:0;background:none}
+.msg.u{background:none;color:var(--ink);border-right:3px solid var(--main);text-align:right;padding:6px 12px 6px 0}
+.msg.a{background:none;border:0;border-left:3px solid var(--line);padding:6px 0 6px 12px}
+.cbtns{gap:20px}
+#toast{border-radius:0}
+h2{font-size:22px;padding-bottom:8px;border-bottom:1px solid var(--ink);margin-bottom:18px}
+label,.lab{font-size:13px;font-weight:500;color:var(--mut)}
+.form{gap:22px}
+
+/* ---- brand review: no radius, no coloured edge lines, 2px rules, no bold emphasis ---- */
+*{border-radius:0!important}
+header{border-bottom:2px solid var(--line)}
+h1{border-left:0;padding-left:0}
+nav{border-top:2px solid var(--line)}
+nav a{border-top:0}
+nav a[aria-current=page]{color:var(--cherry);background:var(--sky)}
+header nav a{border-bottom:0}
+header nav a[aria-current=page]{background:var(--sky)}
+h2{border-bottom:2px solid var(--line)}
+input,select{border-bottom:2px solid var(--line)}
+input:focus,select:focus{border-bottom:2px solid var(--ink)}
+textarea{border:2px solid var(--line);border-left:2px solid var(--line)}
+textarea:focus{border:2px solid var(--ink)}
+.chips{gap:6px 6px}
+.chips button,.unk{padding:8px 12px;border-bottom:0}
+.chips button[aria-pressed=true],.unk[aria-pressed=true]{background:var(--sky);color:var(--cherry);font-weight:400}
+#nHide{padding-left:0}
+.again button{padding:8px 16px}
+.ftabs{gap:4px;border-bottom:2px solid var(--line)}
+.ftabs button{border-bottom:0;padding:6px 10px;margin:0}
+.ftabs button[aria-selected=true]{background:var(--sky);color:var(--cherry)}
+.fwords{border-bottom:2px solid var(--line)}
+.fsel button{font-weight:400}
+.key{border-left:0;background:var(--panel);padding:14px 16px 16px}
+.key legend{float:left;width:100%;padding:0;margin-bottom:6px}
+.key legend+*{clear:both}
+.rname{font-weight:400;color:var(--cherry)}
+.rgrp span{border-top:2px solid var(--line)}
+.btn{font-weight:500}
+.pri{background:var(--main);color:var(--ink);border-bottom:0;text-align:center;font-weight:500;padding:0 22px}
+.pri::after{content:none}
+.sec{border:2px solid var(--line);padding:0 18px}
+.sec:hover{border-color:var(--ink)}
+.del{border:2px solid var(--line);color:var(--cherry);padding:0 18px}
+.bar{border-top:2px solid var(--line);gap:10px}
+.rbtns,.cbtns{gap:10px}.rbtns .btn{padding:0 18px}
+.card{border-top:2px solid var(--line)}
+.card:hover h3{text-decoration:none}.card:hover{background:var(--sky)}
+.card h3 small{font-weight:400}
+.ag{font-weight:400}
+.tn{border-top:0}
+.empty,.mapbox,.vtree{border-top:2px solid var(--line);border-bottom:2px solid var(--line)}
+.info{border-left:0;background:var(--sky);padding:12px 14px}
+.info b{font-weight:400}
+.rk .nm{font-weight:400}
+.rsum{border-left:0;background:var(--panel);padding:16px}
+.rsum dd{font-weight:400}
+.rsum .big small{font-weight:400}
+.rtimer{border-bottom:2px solid var(--line)}
+.rnext{font-weight:400}
+.rleg .t,.rleg .a b{font-weight:400}
+.rleg li{border-bottom:2px solid var(--line)}
+.msg.u{border-right:0;background:var(--sky);padding:10px 14px;text-align:left}
+.msg.a{border-left:0;background:var(--panel);padding:10px 14px}
+#rPie text{font-weight:400}
+summary{font-weight:500}
 </style>
 </head>
 <body>
@@ -264,6 +400,7 @@ main{padding-bottom:60px}
 <a href="#variety" data-v="variety">品種</a>
 <a href="#level" data-v="level">レベル</a>
 <a href="#recipe" data-v="recipe">レシピ</a>
+<a href="#chat" data-v="chat">相談</a>
 </nav>
 </header>
 <main>
@@ -330,7 +467,7 @@ main{padding-bottom:60px}
 <div class="chips" style="grid-column:1/-1"><button type="button" id="nHide" aria-pressed="true">お店の名前を隠す</button></div>
 </div>
 <div class="list" id="list"></div>
-<div class="tools"><button class="btn sec" id="bExport" type="button">記録を書き出す（JSON）</button><button class="btn sec" id="bImport" type="button">記録を読み込む</button><input type="file" id="fImport" accept="application/json,.json" hidden><button class="btn sec" id="bCsv" type="button">CSVでコピー</button><span id="csvMsg" class="status"></span></div>
+<div class="tools"><button class="btn sec" id="bCsv" type="button">CSVでコピー</button><span id="csvMsg" class="status"></span></div>
 <textarea id="csvbox" hidden readonly aria-label="CSV"></textarea>
 </section>
 
@@ -341,7 +478,7 @@ main{padding-bottom:60px}
 <div class="mapbox">
 <div class="chips views" id="cView"></div>
 <svg id="map" role="img" aria-label="飲んだ国の地図"></svg>
-<div class="legend"><span><i style="background:var(--belt)"></i>まだ飲んでいない産地</span><span><i style="background:var(--cherry);border-radius:50%;border:2px solid #fff"></i>飲んだ地域</span><span><i style="background:var(--m1)"></i><i style="background:var(--m2)"></i><i style="background:var(--m3)"></i><i style="background:var(--m4)"></i><i style="background:var(--m5)"></i>杯数 少→多</span></div>
+<div class="legend"><span><i style="background:var(--belt)"></i>まだ飲んでいない産地</span><span><i style="background:var(--ink);border-radius:50%;border:2px solid var(--bg)"></i>飲んだ地域</span><span><i style="background:var(--m1)"></i><i style="background:var(--m2)"></i><i style="background:var(--m3)"></i><i style="background:var(--m4)"></i><i style="background:var(--m5)"></i>杯数 少→多</span></div>
 <div class="info" id="info">国をタップすると、その国で飲んだ記録が見られます。</div>
 </div>
 </div>
@@ -352,6 +489,17 @@ main{padding-bottom:60px}
 <div class="todo" id="todo"></div>
 </div>
 </div>
+</section>
+
+<section id="v-chat" hidden>
+<h2>コーヒーの相談</h2>
+<p class="status" id="cNote">ノートの記録をもとに、Claudeが答えます。最初の質問のときに、Claudeの利用の許可を求める画面が出ます。</p>
+<div class="chips" id="cPresets"></div>
+<div class="chat" id="cLog" aria-live="polite"></div>
+<form class="cform" id="cForm">
+<textarea id="cIn" rows="2" placeholder="例：私の好みに合いそうな産地は？" aria-label="質問"></textarea>
+<div class="cbtns"><button type="submit" class="btn pri" id="cSend">送る</button><button type="button" class="btn sec" id="cStop" hidden>止める</button><button type="button" class="btn sec" id="cClear">会話をクリア</button></div>
+</form>
 </section>
 
 <section id="v-recipe" hidden>
@@ -370,13 +518,13 @@ main{padding-bottom:60px}
 <div class="rnext" id="rNext">スタートを押すと、注ぐタイミングを案内します</div>
 <div class="rbtns"><button type="button" class="btn pri" id="rStart">スタート</button><button type="button" class="btn sec" id="rReset">リセット</button></div>
 </div>
-<div class="scroll"><table class="rtab"><thead><tr><th>時間</th><th>注ぐ量</th><th>スケールの表示</th><th>ねらい</th></tr></thead><tbody id="rSteps"></tbody></table></div>
+<div class="rpie"><svg id="rPie" viewBox="0 0 220 220" role="img" aria-label="注ぐ量の円グラフ"></svg><ol class="rleg" id="rSteps"></ol></div>
 <div class="tools"><button type="button" class="btn sec" id="rToNote">このレシピを記録の感想に入れる</button></div>
 <h3 class="sub">味がずれたときは</h3>
 <ul class="rtips">
-<li><b>酸っぱい・薄い</b>：挽き目を少し細かく、お湯の温度を上げる</li>
-<li><b>苦い・渋い</b>：挽き目を少し粗く、温度を下げる、最後の注ぎを早めに切り上げる</li>
-<li><b>甘さを感じたい</b>：「甘さ寄り」にして、少し冷めてからも味を見る</li>
+<li>酸っぱい・薄いときは挽き目を少し細かくし、お湯の温度を上げる</li>
+<li>苦い・渋いときは挽き目を少し粗くし、温度を下げて最後の注ぎを早めに切り上げる</li>
+<li>甘さを感じたいときは「甘さ寄り」にして、少し冷めてからも味を見る</li>
 <li>スケールの表示は、ドリッパーとサーバーを載せて0にしたときの合計の重さです（お湯1ml＝1g）。</li>
 </ul>
 </section>
@@ -403,7 +551,7 @@ main{padding-bottom:60px}
 
 <section id="v-variety" hidden>
 <h2>品種の家系図</h2>
-<p class="status">オレンジの枠が飲んだ品種です。タップするとその品種の記録が見られます。スマホでは横にスクロールできます。</p>
+<p class="status">青い枠が飲んだ品種です。スマホでは横にスクロールできます。</p>
 <div class="vtree scroll"><svg id="vsvg" width="680" height="650" viewBox="0 0 680 650" role="img" aria-label="コーヒー品種の家系図"></svg></div>
 <div class="info" id="vinfo">品種をタップすると、その品種で飲んだ記録が出ます。</div>
 <h3 class="sub">品種ごとの記録</h3>
@@ -501,7 +649,7 @@ function paintFlavors(){const [g,c,ws]=FL[fTab];
  $('fTabs').innerHTML=FL.map(([n,col],i)=>`<button type="button" role="tab" data-i="${i}" style="--g:${col}" aria-selected="${i===fTab}"><i></i>${n}</button>`).join('');
  $('fWords').style.setProperty('--g',c);
  $('fWords').innerHTML=ws.map(w=>`<button type="button" data-w="${w}" aria-pressed="${st.flavors.includes(w)}">${w}</button>`).join('');
- $('fSel').innerHTML=st.flavors.length?st.flavors.map(w=>`<button type="button" data-w="${esc(w)}" style="--g:${FCOL[w]||'#6b6b6b'}" aria-label="${esc(w)}を外す">${esc(w)}</button>`).join(''):'<span class="hint">下から感じた味をタップ（いくつでも）</span>'}
+ $('fSel').innerHTML=st.flavors.length?st.flavors.map(w=>`<button type="button" data-w="${esc(w)}" style="--g:${FCOL[w]||'#6b6b6b'}" aria-label="${esc(w)}を外す">${esc(w)}</button>`).join(''):'<span class="hint">感じた味を下からタップ（いくつでも）</span>'}
 $('fTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fTab=+b.dataset.i;paintFlavors()});
 const togFl=w=>{st.flavors=st.flavors.includes(w)?st.flavors.filter(x=>x!==w):[...st.flavors,w];paintFlavors()};
 $('fWords').addEventListener('click',e=>{const b=e.target.closest('button');if(b)togFl(b.dataset.w)});
@@ -537,7 +685,7 @@ function errMsg(e){const c=e&&e.code;return c==='quota_exceeded'?'保存でき�
 function setStatus(t,warn){$('status').textContent=t;$('status').classList.toggle('warn',!!warn)}
 function useLocal(msg){mode='local';items=loadLocal();setStatus(msg,true);render()}
 async function initStore(){
- if(!window.claude||!window.claude.use){useLocal('記録はこのブラウザに保存されます。ときどき「ノート」の「記録を書き出す」でバックアップしてください。');return}
+ if(!window.claude||!window.claude.use){useLocal('この端末のブラウザにだけ保存しています。');return}
  let db=null,user=null;try{[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(e){}
  const uid=db&&user?await user.id().catch(()=>null):null;
  if(!db||!uid){useLocal('Claudeにログインしていないため、この端末のブラウザにだけ保存しています。');return}
@@ -577,18 +725,6 @@ $('bCsv').addEventListener('click',async()=>{const h=['日付','国','地域','�
  const csv=[h.join(','),...rows].join('\n');
  try{await navigator.clipboard.writeText(csv);$('csvMsg').textContent=`${rows.length}件をコピーしました`;$('csvbox').hidden=true}catch(e){$('csvbox').hidden=false;$('csvbox').value=csv;$('csvbox').select();$('csvMsg').textContent='下の文字を選択してコピーしてください'}});
 
-// ---------- export / import ----------
-const FIELDS=['date','country','region','variety','grade','shop','farm','process','processDetail','altitude','roast','shopNotes','myNotes','flavors','rating','again','brew','temp','price','createdAt','updatedAt'];
-$('bExport').addEventListener('click',()=>{const data={app:'coffee-note',version:1,exportedAt:new Date().toISOString(),items};
- const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='coffee-notes-'+today().replace(/-/g,'')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(items.length+'件を書き出しました')});
-$('bImport').addEventListener('click',()=>$('fImport').click());
-$('fImport').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const d=JSON.parse(await f.text());const arr=Array.isArray(d)?d:d&&Array.isArray(d.items)?d.items:null;if(!arr)throw 0;
-  let n=0;for(const r of arr){if(!r||typeof r!=='object'||!CN[r.country])continue;const it={id:typeof r.id==='string'&&r.id?r.id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
-   for(const k of FIELDS)if(k in r)it[k]=k==='flavors'?(Array.isArray(r[k])?r[k].map(String):[]):(k==='rating'||k==='price'||k==='createdAt'||k==='updatedAt')?(r[k]==null?r[k]:Number(r[k])||0):String(r[k]??'');
-   const i=items.findIndex(x=>x.id===it.id);if(i<0)items.push(it);else items[i]=it;n++}
-  saveLocal();render();toast(n+'件を読み込みました')}catch(err){toast('読み込めませんでした。書き出したJSONファイルを選んでください')}});
-
 // ---------- map ----------
 function agg(){const m={};for(const i of items){if(!CN[i.country])continue;const a=m[i.country]||(m[i.country]={n:0,sum:0,rn:0,reg:{}});a.n++;if(i.rating){a.sum+=i.rating;a.rn++}const r=(i.region||'').trim();if(r)a.reg[r]=(a.reg[r]||0)+1}return m}
 const klass=n=>n>=10?5:n>=5?4:n>=3?3:n===2?2:1;
@@ -600,7 +736,7 @@ function renderMap(){if(!world)return;const A=agg(),s=$('map');const v=world.vie
  for(const c in A)for(const r in A[c].reg){const p=rpt(c,r);if(!p)continue;const on=selC===c&&selR===r;dots+=`<circle cx="${p[0]}" cy="${p[1]}" r="${on?rv*1.5:rv}" class="rd${on?' on':''}"/>`;hitPts.push([p[0],p[1],c,r])}
  hitR=rh;
  s.innerHTML=h+dots;renderInfo(A)}
-function renderInfo(A){const el=$('info');if(!selC){el.textContent='国や赤い点（地域）をタップすると、そこで飲んだ記録が見られます。';return}const a=A[selC];
+function renderInfo(A){const el=$('info');if(!selC){el.textContent='国か地域の点をタップすると、そこで飲んだ記録が見られます。';return}const a=A[selC];
  if(selR&&a){const l=sorted().filter(i=>i.country===selC&&norm(i.region)===norm(selR));const rs=l.filter(i=>i.rating);
   el.innerHTML=`<b>${esc(cname(selC))} / ${esc(selR)}</b>　${l.length}杯${rs.length?' · 平均 ★'+(rs.reduce((t,i)=>t+i.rating,0)/rs.length).toFixed(1):''}`+l.slice(0,4).map(i=>`<br><span style="color:var(--mut);font-size:14px">${esc(i.date)} ${hideShop?'':esc(i.shop)} ${starStr(i.rating)} ${esc(mask(i.myNotes))}</span>`).join('');return}
  if(!a){el.innerHTML=`<b>${esc(cname(selC))}</b><br>まだ記録がありません。${(CN[selC][3]||[]).length?'主な産地：'+CN[selC][3].map(esc).join('、'):''}`;return}
@@ -633,7 +769,7 @@ function renderVar(){const {m,other}=varAgg();
  $('vsvg').innerHTML='<defs><marker id="va" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>'
  +VE.map(d=>`<path class="ve" d="${d}" marker-end="url(#va)"/>`).join('')
  +VN.map(([id,x,y,w,t,sub,k])=>{const a=m[id];const cls='vn '+k+(a?' on hit':'')+(selV===id?' sel':'');return `<g class="${cls}" data-id="${id}"><rect x="${x}" y="${y}" width="${w}" height="56" rx="8"/><text class="vt" x="${x+w/2}" y="${y+20}">${t}</text><text class="vs" x="${x+w/2}" y="${y+38}">${a?vSub(a):sub}</text></g>`}).join('')
- +'<g><rect x="40" y="490" width="14" height="14" rx="3" fill="color-mix(in srgb,var(--sel) 18%,var(--bg))" stroke="var(--sel)" stroke-width="2"/><text class="vs" x="62" y="497" style="text-anchor:start">飲んだ品種</text><rect x="40" y="520" width="14" height="14" rx="3" fill="var(--bg)" stroke="var(--line)"/><text class="vs" x="62" y="527" style="text-anchor:start">まだの品種</text><rect x="40" y="550" width="14" height="14" rx="3" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="3 2"/><text class="vs" x="62" y="557" style="text-anchor:start">掛け合わせ</text><rect x="40" y="580" width="14" height="14" rx="3" fill="color-mix(in srgb,#2f7d86 12%,var(--bg))" stroke="#2f7d86"/><text class="vs" x="62" y="587" style="text-anchor:start">種（しゅ）</text></g>';
+ +'<g><rect x="40" y="490" width="14" height="14" rx="3" fill="var(--sky)" stroke="var(--sel)" stroke-width="2"/><text class="vs" x="62" y="497" style="text-anchor:start">飲んだ品種</text><rect x="40" y="520" width="14" height="14" rx="3" fill="var(--bg)" stroke="var(--line)"/><text class="vs" x="62" y="527" style="text-anchor:start">まだの品種</text><rect x="40" y="550" width="14" height="14" rx="3" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="3 2"/><text class="vs" x="62" y="557" style="text-anchor:start">掛け合わせ</text><rect x="40" y="580" width="14" height="14" rx="3" fill="color-mix(in srgb,#2f7d86 12%,var(--bg))" stroke="#2f7d86"/><text class="vs" x="62" y="587" style="text-anchor:start">種（しゅ）</text></g>';
  const nm=id=>VN.find(v=>v[0]===id)[4];
  const list=Object.entries(m).sort((a,b)=>b[1].n-a[1].n);const max=list[0]?.[1].n||1;
  $('vrank').innerHTML=list.length?list.map(([id,a])=>`<div class="rk"><span class="nm">${nm(id)}</span><div class="tr"><div class="fl" style="width:${Math.max(6,a.n/max*100)}%"></div></div><span class="n">${vSub(a)}</span></div>`).join(''):'<div class="empty">品種を記録すると、ここに品種ごとの杯数と平均★が出ます。</div>';
@@ -642,27 +778,72 @@ function renderVar(){const {m,other}=varAgg();
  const a=m[selV];el.innerHTML=`<b>${nm(selV)}</b>　${vSub(a)}`+[...a.list].sort((x,y)=>(y.date||'').localeCompare(x.date||'')).map(i=>`<br><span style="font-size:14px">${esc(i.date)} ${esc(cname(i.country))}${i.region?' / '+esc(i.region):''} · ${hideShop?'':esc(i.shop)} <span style="color:var(--cherry)">${starStr(i.rating)}</span></span>`).join('')}
 $('vsvg').addEventListener('click',e=>{const g=e.target.closest('.vn.hit');if(!g)return;selV=selV===g.dataset.id?null:g.dataset.id;renderVar()});
 
+// ---------- chat ----------
+const CPRE=['私の好みの傾向をまとめて','次に買うべき豆を3つ提案して','最近の記録で気づいたことは？','苦手な味の共通点は？'];
+$('cPresets').innerHTML=CPRE.map(q=>`<button type="button">${q}</button>`).join('');
+let cTurns=[],cCtl=null,cSampleP=null;
+const getSample=()=>cSampleP||(cSampleP=(window.claude&&window.claude.use)?window.claude.use('sample').catch(()=>null):Promise.resolve(null));
+function notesContext(){const cut=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n)+'…':t};
+ const lines=sorted().map(i=>[i.date,cname(i.country)+(i.region?'/'+i.region:''),i.variety||'品種不明',(i.process||'精製不明')+(i.processDetail?'('+i.processDetail+')':''),i.roast||'焙煎不明',i.brew||'',i.temp||'',i.shop?'店:'+i.shop:'',i.rating?'★'+i.rating:'★未',i.again==='yes'?'また飲みたい○':i.again==='maybe'?'△':i.again==='no'?'×':'',(i.flavors||[]).length?'タグ:'+i.flavors.join('・'):'',i.shopNotes?'店の表現:'+cut(i.shopNotes,70):'',i.myNotes?'感想:'+cut(i.myNotes,110):''].filter(Boolean).join(' | '));
+ return lines.join('\n')}
+function cRules(){return `あなたはユーザー専用のコーヒーの相談相手です。下の「コーヒーノート」（ユーザーが記録した${items.length}杯分）をもとに、日本語で答えてください。
+・記録に基づく事実と、一般的な知識や推測をはっきり分けて書く。
+・★は5段階、また飲みたいは○△×。ドリップバッグ・急冷アイスなど条件の違う記録は割り引いて考える。
+・やさしく具体的に。長くても400字くらいまで。
+・Markdownの記号（#、**、表）は使わず、プレーンな文章と「・」の箇条書きだけにする。
+・記録にない豆や店について断定しない。
+
+コーヒーノート：
+${notesContext()||'（まだ記録がありません）'}`}
+function cAdd(cls,text){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;$('cLog').append(d);d.scrollIntoView({block:'nearest'});return d}
+const cErr={not_granted:'Claudeの利用が許可されなかったため、質問できません。',sampling_disabled:'このアカウントでは、ここからClaudeを使えません。',rate_limited:'利用の上限に達したようです。しばらくしてからもう一度試してください。',session_expired:'ログインし直してから試してください。',refused:'この質問には答えられませんでした。聞き方を変えてみてください。',prompt_too_large:'記録が多すぎて送れませんでした。',empty_completion:'答えが返ってきませんでした。聞き方を変えてみてください。'};
+async function cAsk(q){q=q.trim();if(!q||cCtl)return;
+ const sample=await getSample();if(!sample){cAdd('a err','このページの表示場所では、Claudeに質問できません。claude.aiの中で開いてください。');return}
+ cAdd('u',q);cTurns.push({role:'user',content:q});if(cTurns.length>12)cTurns=cTurns.slice(-12);while(cTurns.length&&cTurns[0].role!=='user')cTurns.shift();
+ const out=cAdd('a wait','考えています…');cCtl=new AbortController();$('cSend').disabled=true;$('cStop').hidden=false;$('cIn').value='';
+ try{const {text,truncated}=await sample([{role:'user',content:cRules()},...cTurns],{cache:false,signal:cCtl.signal,onText:({text})=>{out.classList.remove('wait');out.textContent=text}});
+  out.classList.remove('wait');out.textContent=text+(truncated?'\n（長くなったので途中で切れました）':'');cTurns.push({role:'assistant',content:text})}
+ catch(e){out.classList.remove('wait');if(e&&e.code==='cancelled'){out.textContent=(e.text||'')+'（止めました）'}else{out.classList.add('err');out.textContent=(e&&e.text?e.text+'\n':'')+(cErr[e&&e.code]||'うまく答えを受け取れませんでした。もう一度試してください。')}cTurns.pop()}
+ finally{cCtl=null;$('cSend').disabled=false;$('cStop').hidden=true}}
+$('cForm').addEventListener('submit',e=>{e.preventDefault();cAsk($('cIn').value)});
+$('cIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();cAsk($('cIn').value)}});
+$('cPresets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cAsk(b.textContent)});
+$('cStop').addEventListener('click',()=>cCtl&&cCtl.abort());
+$('cClear').addEventListener('click',()=>{if(cCtl)cCtl.abort();cTurns=[];$('cLog').innerHTML=''});
+
 // ---------- recipe ----------
-const RDOSE=[7.5,10,12,15],RRATIO=[14,15,16],RLEAN=['甘さ寄り','バランス','酸味寄り'],RROAST=[['浅煎り','90〜93℃'],['中煎り','88〜90℃'],['深煎り','83〜86℃']];
-const RTIME={7.5:[0,35,60,85,120],10:[0,40,70,100,150],12:[0,40,75,110,165],15:[0,45,85,125,180]};
-let rc={dose:10,ratio:15,lean:'甘さ寄り',roast:'浅煎り'};try{Object.assign(rc,JSON.parse(localStorage.getItem('coffee-recipe')||'{}'))}catch(e){}
+const RDOSE=[7.5,10,12,15,20],RRATIO=[12,13,14,15],RLEAN=['甘さ寄り','バランス','酸味寄り'];
+// [焙煎度, グループ, 温度, 蒸らし秒, 蒸らし後に落とし切るまでの秒, 挽き目, 仕上げのコツ]
+const RROAST=[['ライト','浅','95℃前後',45,90,'やや細挽き','高温でしっかり蒸らす。ガスが出にくいので、膨らみが小さくても全体を湿らせる'],['シナモン','浅','93〜95℃',45,90,'やや細挽き〜中挽き','高温・短時間。酸が先に出るので、細かめの挽き目で甘さと質感を補う'],['ミディアム','中','92〜93℃',40,120,'中挽き','初め〜中盤でしっかり出して、酸と甘さをそろえる'],['ハイ','中','92℃前後',40,120,'中挽き','甘さとコクが出やすい。中盤でしっかり出す'],['シティ','中深','90〜92℃',35,150,'中挽き','初め〜中盤で出し切り、終盤は苦味が出やすいので出し切らない'],['フルシティ','中深','90℃前後',35,150,'中挽き','苦味が出始める。終盤は早めに切り上げる'],['フレンチ','深','88〜90℃',30,180,'中挽き〜やや粗め','苦味と重さが出すぎないように。余韻の甘さを残す'],['イタリアン','深','85〜88℃',30,180,'やや粗め','低めの温度で苦味を抑え、最後まで出し切らない']];
+const ROLD={'浅煎り':'シナモン','中煎り':'ミディアム','中深煎り':'シティ','深煎り':'フレンチ'};
+let rc={dose:15,ratio:12,lean:'甘さ寄り',roast:'シナモン'};try{Object.assign(rc,JSON.parse(localStorage.getItem('coffee-recipe')||'{}'))}catch(e){}
+if(ROLD[rc.roast])rc.roast=ROLD[rc.roast];if(!RROAST.some(x=>x[0]===rc.roast))rc.roast='シナモン';if(!RRATIO.includes(rc.ratio))rc.ratio=12;if(!RDOSE.includes(rc.dose))rc.dose=15;
+const PIEC=['#D0C4E5','#7A97DF','#44A8F4','#1769AA'];
+const rRoast=()=>RROAST.find(x=>x[0]===rc.roast);
 const r5=x=>Math.max(5,Math.round(x/5)*5);
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function recipe(){const W=Math.round(rc.dose*rc.ratio/5)*5;const first=r5(W*0.4);
  let p1=rc.lean==='甘さ寄り'?r5(rc.dose*2):rc.lean==='バランス'?r5(first/2):r5(first*0.6);if(p1>=first)p1=first-5;
- const p2=first-p1,rest=W-first,p3=r5(rest/2),p4=rest-p3;const T=RTIME[rc.dose]||RTIME[10];
- const aim=['蒸らし。粉全体を湿らせてガスを抜く',rc.lean==='甘さ寄り'?'少なめの蒸らし＋多めの2投目で甘さを出す':rc.lean==='酸味寄り'?'多めの1投目で明るい酸を出す':'酸と甘さを半々に','甘さとボディを引き出す','濃さを整えて仕上げ'];
- const pours=[p1,p2,p3,p4];let cum=0;const steps=pours.map((v,i)=>{cum+=v;return {t:T[i],v,cum,aim:aim[i]}});return {W,steps,end:T[4]}}
+ const p2=first-p1,rest=W-first,p3=r5(rest/2),p4=rest-p3;const ro=rRoast(),B=ro[3],E=ro[4];const T=[0,B,B+Math.round(E*0.25),B+Math.round(E*0.5),B+E];
+ const aim=[`粉の約${Math.round(p1/rc.dose*10)/10}倍のお湯で全体を湿らせてガスを抜く`,rc.lean==='甘さ寄り'?'蒸らしを少なめ、1投目を多めにして甘さを出す':rc.lean==='酸味寄り'?'多めの1投目で明るい酸を出す':'酸と甘さを半々に','甘さとボディを引き出す',rRoast()[1]==='浅'?'一気に注いで短時間で仕上げる':'濃さを整えて仕上げ'];
+ const pours=[p1,p2,p3,p4];let cum=0;const steps=pours.map((v,i)=>{cum+=v;return {t:T[i],v,cum,aim:aim[i]}});return {W,steps,end:T[4],bloom:B}}
 let rTimer=null,rStartAt=0;
 function renderRecipe(){const set=(id,arr,key,fmt)=>{$(id).innerHTML=arr.map(v=>{const val=Array.isArray(v)?v[0]:v;return `<button type="button" data-v="${val}" aria-pressed="${String(rc[key])===String(val)}">${fmt?fmt(val):val}</button>`}).join('')};
  set('rDose',RDOSE,'dose',v=>v+'g');set('rRatio',RRATIO,'ratio',v=>'1:'+v);set('rLean',RLEAN,'lean');set('rRoast',RROAST,'roast');
- const R=recipe(),temp=RROAST.find(x=>x[0]===rc.roast)[1];
- $('rSum').innerHTML=`<div class="big">${rc.dose}g → ${R.W}ml <small>（1:${rc.ratio}）</small></div><dl><dt>お湯の温度</dt><dd>${temp}</dd><dt>挽き目</dt><dd>中細挽き（グラニュー糖くらい）${rc.dose<10?'。少量なのでほんの少し細かめに':''}</dd><dt>注ぐ回数</dt><dd>4回（蒸らし＋3回）</dd><dt>落ち切り</dt><dd>${mmss(R.end)}前後</dd></dl>`;
- $('rSteps').innerHTML=R.steps.map((s,i)=>`<tr data-i="${i}"><td>${mmss(s.t)}</td><td>+${s.v}ml</td><td>${s.cum}g</td><td>${s.aim}</td></tr>`).join('')+`<tr data-i="4"><td>${mmss(R.end)}</td><td>—</td><td>${R.W}g</td><td>ドリッパーを外す。落とし切らなくてOK</td></tr>`;
+ const R=recipe(),ro=rRoast();
+ $('rSum').innerHTML=`<div class="big">${rc.dose}g → ${R.W}ml <small>（1:${rc.ratio}）</small></div><dl><dt>できあがり</dt><dd>約${R.W-Math.round(rc.dose*2)}ml（粉が約${Math.round(rc.dose*2)}ml吸うため）</dd><dt>お湯の温度</dt><dd>${ro[2]}</dd><dt>挽き目</dt><dd>${ro[5]}${rc.dose<12?'。少量なのでほんの少し細かめに':''}</dd><dt>蒸らし</dt><dd>${ro[3]}秒</dd><dt>落とし切る時間</dt><dd>蒸らし後${ro[4]}秒、合計${mmss(R.end)}以内</dd><dt>コツ</dt><dd>${ro[6]}</dd></dl><p class="status" style="margin:10px 0 0">比率は堀口珈琲研究所の基本抽出（粉20gに240ml、1:12）がもとです。浅煎りもガスは少なめですが抜けにくいので、蒸らしは省かず長めにとります。温度・蒸らし・時間の焙煎度ごとの差は目安です。</p>`;
+ const cx=110,cy=110,ro2=104,ri=52;let a0=-Math.PI/2,svg='';
+ R.steps.forEach((st,i)=>{const a1=a0+st.v/R.W*Math.PI*2,lg=a1-a0>Math.PI?1:0,P=(r,a)=>`${(cx+r*Math.cos(a)).toFixed(1)} ${(cy+r*Math.sin(a)).toFixed(1)}`;
+  svg+=`<path data-i="${i}" fill="${PIEC[i]}" d="M${P(ro2,a0)}A${ro2} ${ro2} 0 ${lg} 1 ${P(ro2,a1)}L${P(ri,a1)}A${ri} ${ri} 0 ${lg} 0 ${P(ri,a0)}Z"/>`;
+  const am=(a0+a1)/2,lr=(ro2+ri)/2;if(st.v/R.W>0.07)svg+=`<text class="pl${i>=3?' dk':''}" x="${(cx+lr*Math.cos(am)).toFixed(1)}" y="${(cy+lr*Math.sin(am)+4).toFixed(1)}">${mmss(st.t)}</text>`;a0=a1});
+ svg+=`<text x="${cx}" y="${cy-2}" style="font-size:26px;font-weight:700">${R.W}</text><text x="${cx}" y="${cy+18}" style="font-size:13px;font-weight:500;fill:var(--mut)">ml</text>`;
+ $('rPie').innerHTML=svg;
+ const nm=['蒸らし','1投目','2投目','3投目'];
+ $('rSteps').innerHTML=R.steps.map((st,i)=>`<li data-i="${i}"><span class="sw" style="background:${PIEC[i]}"></span><span class="t">${mmss(st.t)}</span><span class="a"><b>${nm[i]} +${st.v}ml</b><br>${st.aim}</span><span class="g">${st.cum}g</span></li>`).join('')+`<li data-i="4"><span class="sw" style="border:1px solid var(--line)"></span><span class="t">${mmss(R.end)}</span><span class="a"><b>${rRoast()[1]==='浅'?'ここまでに落とし切る':'ドリッパーを外す'}</b>${rRoast()[1]==='浅'?'':'<br>最後まで出し切らなくてOK'}</span><span class="g">${R.W}g</span></li>`;
  tickRecipe()}
 function tickRecipe(){const R=recipe();const t=rTimer?(Date.now()-rStartAt)/1000:0;$('rClock').textContent=mmss(t);
  const marks=[...R.steps.map(s=>s.t),R.end];let cur=-1;marks.forEach((m,i)=>{if(t>=m)cur=i});
- for(const tr of $('rSteps').children){const i=+tr.dataset.i;tr.classList.toggle('now',rTimer&&i===cur);tr.classList.toggle('done',rTimer&&i<cur)}
+ for(const tr of [...$('rSteps').children,...$('rPie').querySelectorAll('path')]){const i=+tr.dataset.i;tr.classList.toggle('now',!!rTimer&&i===cur);tr.classList.toggle('done',!!rTimer&&i<cur)}
  if(!rTimer){$('rNext').textContent='スタートを押すと、注ぐタイミングを案内します';return}
  if(cur<R.steps.length){const s=R.steps[cur],n=marks[cur+1];$('rNext').textContent=`いま：${s.cum}g まで注ぐ ／ つぎは ${mmss(n)}（あと${Math.ceil(n-t)}秒）`}
  else $('rNext').textContent='ドリッパーを外して完成。少し冷めてからも味を見てみよう'}
@@ -720,7 +901,7 @@ function renderLevel(){const S=lvStats(),L=S.L;
 function renderStats(){const A=agg();const cs=Object.keys(A).filter(c=>c!=='blend'&&c!=='other');$('sCups').textContent=items.length;$('sCountries').textContent=cs.length;$('sRegions').textContent=cs.reduce((n,c)=>n+Object.keys(A[c].reg).length,0)}
 function render(){renderStats();$('dlShop').innerHTML=[...new Set(items.map(i=>i.shop).filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join('');
  const vs=new Set(VAR);for(const i of items)for(const v of String(i.variety||'').split(/[、,]/))if(v.trim())vs.add(v.trim());$('dlVariety').innerHTML=[...vs].map(v=>`<option value="${esc(v)}">`).join('');fillRegionList();renderNotes();renderMap();renderRank();renderVar();renderLevel()}
-function route(){const v=['log','notes','map','variety','level','recipe'].includes(location.hash.slice(1))?location.hash.slice(1):'log';for(const s of ['log','notes','map','variety','level','recipe'])$('v-'+s).hidden=s!==v;for(const a of $('nav').children){if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}if(v==='map')renderMap()}
+function route(){const v=['log','notes','map','variety','level','recipe','chat'].includes(location.hash.slice(1))?location.hash.slice(1):'log';for(const s of ['log','notes','map','variety','level','recipe','chat'])$('v-'+s).hidden=s!==v;for(const a of $('nav').children){if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}if(v==='map')renderMap()}
 window.addEventListener('hashchange',route);
 let tt;function toast(m,undo){$('toastMsg').textContent=m;$('toastBtn').hidden=!undo;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,undo?6000:2500)}
 $('toastBtn').addEventListener('click',async()=>{if(!lastDeleted)return;const it=lastDeleted;lastDeleted=null;$('toast').hidden=true;try{await save(it.id,strip(it));toast('元に戻しました')}catch(e){toast(errMsg(e))}});
@@ -728,6 +909,10 @@ const start=(d)=>{resetForm();if(d&&d.draft){setForm(d.draft)}route();render();f
 window.claude?.hot?.snapshot?.(()=>({draft:editing?null:readForm()}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
+</script>
+<script>
+// ホームページ（GitHub Pages）版の追加：claude.ai の外ではClaudeに質問できないので「相談」タブを隠す
+if(!(window.claude&&window.claude.use)){const a=document.querySelector('#nav a[data-v="chat"]');if(a)a.hidden=true;if(location.hash==='#chat')location.hash='log'}
 </script>
 </body>
 </html>
