@@ -2,11 +2,11 @@
 // .eye（白目）の中にある .pupil（黒目）を、マウスの方向に合わせて動かします。
 
 // 黒目が白目からはみ出さないように動かせる最大距離（px）。
-// 白目24px・黒目12pxの四角なので、中心から縦横それぞれ6pxまで動ける
-const MAX_PUPIL_OFFSET = 6;
+// 白目16px・黒目8pxの四角なので、中心から縦横それぞれ4pxまで動ける
+const MAX_PUPIL_OFFSET = 4;
 
-// ドット絵らしく、黒目は3px単位でカクカク動かす
-const PIXEL_STEP = 3;
+// ドット絵らしく、黒目は2px単位でカクカク動かす
+const PIXEL_STEP = 2;
 const snap = (v) => Math.round(v / PIXEL_STEP) * PIXEL_STEP;
 
 const eyes = document.querySelectorAll(".eye");

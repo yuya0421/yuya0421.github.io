@@ -24,11 +24,11 @@
   <meta name="twitter:card" content="summary_large_image" />
   <!-- 見た目（デザイン）を別ファイル style.css から読み込みます。
        ?v= の日付は style.css を変えるたびに更新する（ブラウザに古いCSSが残るのを防ぐため） -->
-  <link rel="stylesheet" href="style.css?v=20261219" />
-  <!-- ドット文字のフォント（Google Fonts の DotGothic16）。日本語もドットで表示できる -->
+  <link rel="stylesheet" href="style.css?v=20261219b" />
+  <!-- 文字は M PLUS 1p（Google Fonts）に統一。太さは 400 / 500 / 700 / 800 を使う -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;500;700;800&display=swap" />
   <!-- 今の時間帯（朝・昼・夕方・夜）を <html data-time="..."> に入れる。
        ヘッダーの風景が時間で変わる。朝の絵が一瞬見えるちらつきを防ぐため、本文より前の<head>で実行する -->
   <script>
@@ -43,24 +43,26 @@
 </head>
 
 <body>
-  <!-- ページ上部のヘッダー。背景はドット絵の風景（img/hero-scene.svg） -->
+  <!-- ページ上部のヘッダー。背景はドット絵の風景（img/hero-*.png。時間帯で切り替わる） -->
   <header class="hero">
-    <!-- ゲームのタイトル画面のような窓 -->
+    <!-- タイトルの窓。左にアイコン、右にサイト名 -->
     <div class="title-window">
       <!-- ↓ 四角いアイコン。マウスを動かすと中の黒目がカーソルを追いかけます -->
-      <div class="avatar">
+      <div class="avatar" aria-hidden="true">
         <span class="eye"><span class="pupil"></span></span>
         <span class="eye"><span class="pupil"></span></span>
       </div>
-      <h1>丁寧な生活</h1>
-      <p class="tagline">気になったことを、ていねいに。</p>
+      <div>
+        <h1>丁寧な生活</h1>
+        <p class="tagline">気になったことを、ていねいに。</p>
+      </div>
     </div>
   </header>
 
-  <!-- メインの本文 -->
+  <!-- メインの本文。セクションは箱で囲まず、罫線と余白で区切る -->
   <main>
-    <!-- 自己紹介セクション -->
-    <section class="card" style="--c: #f6b94e">
+    <!-- 自己紹介。サイトの要旨なので、ラベンダーの面に置く -->
+    <section class="intro">
       <h2>はじめまして</h2>
       <p>
         いろいろなことに興味を持ち、気になったら調べたり、手を動かして作ったりしています。
@@ -69,10 +71,10 @@
       </p>
     </section>
 
-    <!-- できること・興味リスト -->
-    <section class="card" style="--c: #6f9e60">
+    <!-- 興味のあること -->
+    <section>
       <h2>興味のあること</h2>
-      <ul>
+      <ul class="dots">
         <li>Webサイト制作（HTML / CSS / JavaScript）</li>
         <li>GitHub での管理・公開</li>
         <li>将来的には自分の作ったものを販売すること</li>
@@ -80,66 +82,68 @@
     </section>
 
     <!-- 作ったもの。sharoushi-quest/ と coffee-note/ に置いたアプリへのリンク。
-         カード1枚が1つのリンク。スクショはそれぞれのフォルダの img/ に置いている -->
-    <section class="card" style="--c: #b65a3e">
+         1つのアプリ（a.app）全体が1つのリンク。スクショはそれぞれのフォルダの img/ に置いている -->
+    <section>
       <h2>作ったもの</h2>
-      <a class="game" href="sharoushi-quest/">
-        <div class="game-shots">
+      <p class="lead">ブラウザだけで動く、登録不要のアプリを2つ公開しています。</p>
+
+      <a class="app" href="sharoushi-quest/">
+        <div class="app-shots">
           <img src="sharoushi-quest/img/shot-quiz.webp" width="480" height="864" loading="lazy" alt="クイズ画面。○×問題に正解して+10CPを獲得している" />
           <img src="sharoushi-quest/img/shot-map.webp" width="480" height="864" loading="lazy" alt="ワールドマップ画面。ブラジルから3つの道に分かれ、クリアした国にはコーヒー豆が表示される" />
           <img src="sharoushi-quest/img/shot-home.webp" width="480" height="864" loading="lazy" alt="ホーム画面。湯気の立つピクセルアートのコーヒーカップと称号バー" />
         </div>
-        <div class="game-body">
-          <p class="game-label">ブラウザで遊べるクイズゲーム ・ 登録不要</p>
+        <div class="app-body">
+          <p class="app-label">ブラウザで遊べるクイズゲーム</p>
           <h3>社労士ドリップクエスト</h3>
           <p>
             コーヒー産地の国をめぐりながら、社労士試験の○×問題と四択の穴埋めに挑戦。
             国をクリアするたびに、その土地のコーヒー豆が図鑑に集まります。
           </p>
-          <ul class="game-tags">
+          <ul class="tags">
             <li>全152問</li>
             <li>15か国・3つのルート</li>
             <li>苦手ぶんせき付き</li>
             <li>スマホ対応</li>
           </ul>
-          <span class="game-play">▶ あそんでみる</span>
+          <span class="btn">あそんでみる ▶</span>
         </div>
       </a>
 
-      <!-- コーヒーノート。色はアプリに合わせて .coffee で上書きしている（紺＋空色） -->
-      <a class="game coffee" href="coffee-note/">
-        <div class="game-shots">
+      <a class="app" href="coffee-note/">
+        <div class="app-shots">
           <img src="coffee-note/img/shot-notes.webp" width="480" height="864" loading="lazy" alt="ノート画面。エチオピアやペルーのコーヒーの記録が、産地・品種・焙煎度・味のタグ付きで並んでいる" />
           <img src="coffee-note/img/shot-map.webp" width="480" height="864" loading="lazy" alt="地図画面。飲んだ国が杯数に応じて青系の色で塗られ、飲んだ産地に点がついている" />
           <img src="coffee-note/img/shot-level.webp" width="480" height="864" loading="lazy" alt="レベル画面。ドット絵のキャラクターと、記録するほど育つステータスのバー" />
         </div>
-        <div class="game-body">
-          <p class="game-label">飲んだコーヒーの記録帳 ・ 登録不要</p>
+        <div class="app-body">
+          <p class="app-label">飲んだコーヒーの記録帳</p>
           <h3>コーヒーノート</h3>
           <p>
             飲んだコーヒーの産地・品種・焙煎度・味のことばを記録して、自分の好みを育てていくWebアプリ。
             記録するほど地図が色づき、レベルが上がります。
           </p>
-          <ul class="game-tags">
+          <ul class="tags">
             <li>産地の地図</li>
             <li>品種の家系図</li>
             <li>ドリップレシピとタイマー</li>
             <li>スマホ対応</li>
           </ul>
-          <span class="game-play">▶ つかってみる</span>
+          <span class="btn">つかってみる ▶</span>
         </div>
       </a>
     </section>
 
     <!-- noteの新着記事。中身は note.js が data/notes.json から作る -->
-    <section class="card" style="--c: #249f80">
+    <section>
       <h2>noteの新着</h2>
+      <p class="lead">作ったものの話や、日々の気づきをnoteに書いています。</p>
       <ul class="note-list" id="note-list" hidden></ul>
-      <p class="note-more"><a href="https://note.com/chige18" target="_blank" rel="noopener">noteで記事をすべて読む ▶</a></p>
+      <p class="more"><a href="https://note.com/chige18" target="_blank" rel="noopener">noteで記事をすべて読む ▶</a></p>
     </section>
 
-    <!-- リンク集。SNSやGitHubのURLをあとで入れてください -->
-    <section class="card" style="--c: #8fb6dc">
+    <!-- リンク集 -->
+    <section>
       <h2>リンク</h2>
       <ul class="links">
         <li><a href="https://github.com/yuya0421" target="_blank" rel="noopener">GitHub</a></li>
@@ -158,7 +162,7 @@
   </footer>
 
   <!-- カーソルを追いかける目のアニメーション処理 -->
-  <script src="script.js?v=20261213"></script>
+  <script src="script.js?v=20261219b"></script>
   <!-- noteの新着記事を並べる処理 -->
   <script src="note.js?v=20261213"></script>
 </body>
