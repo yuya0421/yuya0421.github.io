@@ -385,18 +385,6 @@ main > section.intro + section {
   text-align: right;
 }
 
-/* ---- リンク集：横に並べる ---- */
-.links {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 32px;
-}
-
-.links a {
-  font-weight: 500;
-}
-
 /* ---- フッター：ラベンダーの面。上辺にドット状の段々を付けて、風景のドット絵とつなげる ---- */
 footer {
   position: relative;
