@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>豆の中身の変化</title>
+<meta name="description" content="コーヒー豆の中身が焙煎でどう変わるかを、円グラフと折れ線グラフで見られるページです。焙煎で味が変わること、精製方法と品種が味の材料を変えることを、成分の割合と味・香りとの関わりから確かめられます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="丁寧な生活">
+<meta property="og:title" content="豆の中身の変化">
+<meta property="og:description" content="コーヒー豆の中身が焙煎でどう変わるかを、円グラフと折れ線グラフで見られるページ。精製方法や品種による味の材料の違いも確かめられます。">
+<meta property="og:url" content="https://yuya0421.github.io/coffee-bean-change/">
+<meta property="og:image" content="https://yuya0421.github.io/coffee-bean-change/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261219">
+<script src="js/table-labels.js"></script>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+ <div class="top">
+  <a class="home" href="../">◀ 丁寧な生活</a>
+  <h1>焙煎で豆は約2割軽くなり中身は「味の材料」から「焙煎で生まれた物質」へ入れ替わる</h1>
+  <p class="sub" style="max-width:70ch">円グラフはその時点の豆の中身を4つのグループに分けた割合です。スライダーで焙煎を進めると、水分と味の材料の割合が減り、焙煎で生まれた物質の割合が増えます。同時に、水蒸気や二酸化炭素が抜けて、豆そのものが軽くなっていきます。</p>
+ </div>
+
+</div>
+</header>
+<div id="bar"><div class="wrap">
+ <div class="barrow"><input type="range" id="s" min="0" max="100" step="1" value="52" aria-label="焙煎の進み具合"><span id="barNow"></span></div>
+ <div class="ctl" style="margin:0"><span class="lab">焙煎度</span><div class="seg stg" id="stg"></div></div>
+</div></div>
+<section class="band" id="now" style="padding-top:16px">
+<div class="wrap">
+
+ <div class="now">
+  <div><span>焙煎度</span><b id="nName"></b></div>
+  <div><span>豆の温度の目安</span><b id="nTemp"></b></div>
+  <div><span>豆の重さ（生豆を100%として）</span><b id="nMass"></b></div>
+  <div><span>豆の体積の目安</span><b id="nVol"></b></div>
+ </div>
+ <p id="nTaste"></p>
+
+ <div class="fig" id="fig">
+  <div id="beanbox"><svg id="bean" role="img" aria-label="その時点の豆の中身を水分・味の材料・焙煎で生まれた物質・骨組みの4つに分けた円グラフ"></svg></div>
+  <div id="legend"></div>
+ </div>
+ <p class="note" style="margin-top:10px">1%に満たない成分は円グラフでは見分けにくいので、下の表で確かめてください。</p>
+</div>
+</section>
+
+
+<section class="band sec" id="tables">
+<div class="wrap">
+ <h2>焙煎した豆は生豆より水分とショ糖が減りメラノイジンが増える</h2>
+ <p class="sub">左が生豆、右がいま選んでいる焙煎度の豆です。どちらもその時点の豆の重さを100%とした割合で、円の面積は豆の重さに比例させています。焙煎で豆が軽くなるので、量が変わらないカフェインや脂質などは、割合だけが少し上がります。</p>
+ <div class="cmp2" id="cmp2"><figure><svg id="d0" role="img" aria-label="生豆の成分の割合の円グラフ"></svg><figcaption class="dl"></figcaption></figure><figure><svg id="d1" role="img" aria-label="いま選んでいる焙煎度の豆の成分の割合の円グラフ"></svg><figcaption class="dl"></figcaption></figure></div>
+ <p class="note">2.5%未満の成分は円グラフに名前を出していません。下の表がすべての成分の割合です。表の右の列には、それぞれの成分が味や香りにどう関わるかを書きました。色は上の円グラフの4つのグループと同じです。</p>
+ <div class="scroll"><table class="tb stack" id="mt"><thead><tr><th>成分</th><th>生豆のとき</th><th>いま</th><th>変化</th><th>味・香りとの関わり</th></tr></thead><tbody></tbody></table></div>
+
+</div>
+</section>
+
+<section class="band sec" id="trace">
+<div class="wrap">
+ <h2>微量成分は1%に満たないが香りと苦味を決める</h2>
+ <p class="sub" style="max-width:70ch">円グラフでは見えないほど少ない物質の変化です。「焙煎で比べる」では焙煎による変化を、「精製方法で比べる」では1つの成分を4つの精製方法で比べられます。</p>
+ <p class="note">グラフの縦軸は、量を正確に比べるデータが少ないため、それぞれ最も多くなる条件をおよそ100とした指数です。黒い縦線がいまの焙煎度です。</p>
+ <div class="ctl mode"><span class="lab">表示</span><div class="seg" id="tmode"><button data-m="t">焙煎で比べる</button><button data-m="p">精製方法で比べる</button></div></div>
+ <div class="chips" id="tchips"></div>
+ <div class="cerr" id="terr" role="status"></div>
+ <svg class="lc" id="tchart" role="img" aria-label="焙煎度ごとの微量成分の指数の折れ線グラフ"></svg>
+ <div class="cleg" id="tleg"></div>
+ <dl class="tdesc" id="tdesc"></dl>
+</div>
+</section>
+<section class="band sec" id="graph">
+<div class="wrap">
+ <h2>焙煎が進むと味の材料の割合が減り焙煎で生まれた物質の割合が増える</h2>
+ <p class="sub">横軸は焙煎度、縦軸はその時点の豆の中での割合です。黒い縦線がいまの焙煎度で、グラフを押すと押した位置の焙煎度に切り替わります。</p>
+ <div class="ctl mode"><span class="lab">表示</span><div class="seg" id="cmode"><button data-m="g">4つのグループ</button><button data-m="c">成分を選ぶ（％）</button></div></div>
+ <div class="chips" id="chips"></div>
+ <div class="cerr" id="cerr" role="status"></div>
+ <svg class="lc" id="chart" role="img" aria-label="焙煎度ごとの成分の割合の折れ線グラフ"></svg>
+ <div class="cleg" id="cleg"></div>
+ <p class="note" style="margin-top:8px">成分は同時に5つまで表示できます。縦軸の目盛りは表示している線に合わせて変わります。</p>
+</div>
+</section>
+<section class="band sec" id="summary">
+<div class="wrap">
+ <h2>焙煎は味を作り変え精製方法と品種は焙煎前の味の材料を変える</h2>
+ <p class="sub" style="max-width:70ch">コーヒーの味は、生豆にどんな味の材料があるかと、焙煎でその材料がどう変わるかで決まります。</p>
+ <div class="why">
+  <div><h3>焙煎で味が変わる</h3><p>甘い香り・焙煎香・強い苦味は焙煎で生まれ、花や果実の香りは焙煎が進むと減ります。微量成分のグラフの「焙煎で比べる」で見られます。</p></div>
+  <div><h3>精製方法は味の材料を変える</h3><p>精製方法によって、生豆の段階でブドウ糖・果糖、乳酸、エステル類、GABA、酢酸の量が変わります。円グラフに出る大きな成分はほとんど変わりません。焙煎が進むと差は小さくなります。微量成分のグラフの「精製方法で比べる」で見られます。</p></div>
+  <div><h3>品種も味の材料を変える</h3><p>ロブスタ種はアラビカ種よりカフェインとクロロゲン酸が多く、ショ糖と脂質が少ないので、苦味が強く出やすくなります。アラビカ種の中でも、ショ糖・トリゴネリン・クロロゲン酸・カフェインの量は品種ごとに違い、ゲイシャはリモネンなど花や果実のような香りの成分が多いと報告されています。このページのグラフはアラビカ種を想定していて、品種の違いは入れていません。</p></div>
+ </div>
+</div>
+</section>
+<section class="band" id="about">
+<div class="wrap">
+ <h2>数値は文献の傾向から組み立てた目安で特定の豆の測定値ではない</h2>
+ <ul class="src">
+  <li>生豆の組成はアラビカ種（水分約11%）で報告される範囲の中央付近をとった目安です。焙煎中の割合は豆の重さの減り方と各成分の増減から計算しています。</li>
+  <li>焙煎後の重さ（生豆に対してライト約89%〜イタリアン約79%）と残る水分、メラノイジンの量、各成分の減り方は、一般的な傾向をもとにした概形です。多糖類の量は全体の重さから他の成分を引いた残りとして計算しているため、焙煎で一部がメラノイジンなどに変わる分も含めた目安です。</li>
+  <li>豆に残る二酸化炭素は、焙煎直後の値を浅煎りで約0.25%、深煎りで約0.85%とした目安です。保存中に少しずつ抜けていきます。</li>
+  <li>キナ酸は生豆にも少し含まれますが、焙煎で増える物質として「焙煎で生まれた物質」の色にまとめています。</li>
+  <li>精製方法で変わるのは主に微量成分（ブドウ糖・果糖、乳酸、エステル類、GABA、酢酸）で、ハニーとアナエロビックの値、乳酸とエステル類の値は推定です。</li>
+  <li>品種の違いはグラフに入れていません。ここで書いた品種の違いは、下の資料で報告されている傾向です。</li>
+ </ul>
+ <h3 style="margin-top:16px">参考にした資料</h3>
+ <ul class="src">
+  <li><a href="https://sca.coffee/sca-news/25/issue-22/understanding-coffee-sweetness">焙煎で残る糖の量（SCA News）</a></li>
+  <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10074501">焙煎度による有機酸の変化（Food Chemistry: X, 2023）</a></li>
+  <li><a href="https://www.phtnet.org/research/download/pdf/me130.pdf">精製方法と生豆の糖（Knopp, Bytof, Selmar 2006）</a></li>
+  <li><a href="https://library.sweetmarias.com/wp-content/uploads/2020/08/Biochemical-Insights-into-Coffee-Processing-Quality-and-Nature-of-Green-Coffees-are-Interconnected-with-an-Active-Seed-Metabolism.pdf">精製中の種子の代謝とGABA（Selmarら）</a></li>
+  <li><a href="https://portal.fis.tum.de/en/publications/quantitative-studies-on-the-influence-of-the-bean-roasting-parame/">焙煎条件と苦味物質（Blumberg, Frank, Hofmann 2010）</a></li>
+  <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11586412/">焙煎度とカフェイン（Lindseyら, Scientific Reports 2024）</a></li>
+  <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8778917/">アラビカ種とロブスタ種の成分の違い</a></li>
+  <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8958313/">ケニアのアラビカ種の品種ごとの成分の違い</a></li>
+  <li><a href="https://hal.inrae.fr/hal-04553016v1/document">ゲイシャの香りの成分とテルペンの合成（INRAE）</a></li>
+  <li><a href="https://pubmed.ncbi.nlm.nih.gov/29091435/">焙煎豆に残る二酸化炭素（Smrkeら, Journal of Agricultural and Food Chemistry 2017）</a></li>
+ </ul>
+</div>
+</section>
+
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -12,6 +12,7 @@ yuya0421 の個人ホームページ。Web制作とGitHubの学習を兼ねて�
 GitHub Pages で公開しています。
 
 - トップ（丁寧な生活）: https://yuya0421.github.io/
+- 豆の中身の変化: https://yuya0421.github.io/coffee-bean-change/
 - 社労士ドリップクエスト: https://yuya0421.github.io/sharoushi-quest/
 - コーヒーノート: https://yuya0421.github.io/coffee-note/
 
