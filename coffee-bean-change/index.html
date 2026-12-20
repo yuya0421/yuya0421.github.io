@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="丁寧な生活">
 <meta property="og:title" content="豆の中身の変化">
-<meta property="og:description" content="コーヒー豆の中身が焙煎でどう変わるかを、円グラフと折れ線グラフで見られるページ。精製方法や品種による味の材料の違いも確かめられます。">
+<meta property="og:description" content="コーヒー豆の中身が焙煎でどう変わるかを、円グラフと折れ線グラフで見られるページ。焙煎度ごとの味の強さの目安や、精製方法・品種による味の材料の違いも確かめられます。">
 <meta property="og:url" content="https://yuya0421.github.io/coffee-bean-change/">
 <meta property="og:image" content="https://yuya0421.github.io/coffee-bean-change/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261219">
+<link rel="stylesheet" href="css/style.css?v=20261220">
 <script src="js/table-labels.js"></script>
 </head>
 <body>
@@ -28,8 +28,8 @@
 <div class="wrap">
  <div class="top">
   <a class="home" href="../">◀ 丁寧な生活</a>
-  <h1>焙煎で豆は約2割軽くなり中身は「味の材料」から「焙煎で生まれた物質」へ入れ替わる</h1>
-  <p class="sub" style="max-width:70ch">円グラフはその時点の豆の中身を4つのグループに分けた割合です。スライダーで焙煎を進めると、水分と味の材料の割合が減り、焙煎で生まれた物質の割合が増えます。同時に、水蒸気や二酸化炭素が抜けて、豆そのものが軽くなっていきます。</p>
+  <h1>焙煎で豆は約2割軽くなる。中身は「味の材料」から「焙煎で生まれた物質」へ入れ替わる</h1>
+  <p class="sub">円グラフはその時点の豆の中身を4つのグループに分けた割合です。スライダーで焙煎を進めると、水分と味の材料の割合が減り、焙煎で生まれた物質の割合が増えます。同時に、水蒸気や二酸化炭素が抜けて、豆そのものが軽くなっていきます。</p>
  </div>
 
 </div>
@@ -53,11 +53,21 @@
   <div id="beanbox"><svg id="bean" role="img" aria-label="その時点の豆の中身を水分・味の材料・焙煎で生まれた物質・骨組みの4つに分けた円グラフ"></svg></div>
   <div id="legend"></div>
  </div>
- <p class="note" style="margin-top:10px">1%に満たない成分は円グラフでは見分けにくいので、下の表で確かめてください。</p>
 </div>
 </section>
 
 
+<section class="band sec" id="taste">
+<div class="wrap">
+ <h2>焙煎が進むと酸味と果実の香りが弱まり苦味と香ばしさが強まる</h2>
+ <p class="sub">このページの成分の量から計算した、味の強さの目安です。味ごとに関わる成分を、味への関わりの大きさで重みを付けて足し合わせ、その味が最も強くなる焙煎度を10としました。生豆は飲み物にならないので、ライトから先だけを描いています。グラフを押すと、押した位置の焙煎度に切り替わります。</p>
+ <div class="chips" id="qchips"></div>
+ <svg class="lc" id="qchart" role="img" aria-label="焙煎度ごとの味の強さの目安の折れ線グラフ"></svg>
+ <div class="cleg" id="qleg"></div>
+ <dl class="tdesc" id="qdesc"></dl>
+ <p class="note" style="margin-top:10px">10はそれぞれの味の中での最大で、酸味の5と苦味の5が同じ強さという意味ではありません。重みは成分の傾向から決めた目安で、人が味わって測った値ではありません。訓練した評価者が味わって点をつけた研究では、焙煎が深いほど酸味・甘さ・果実の香りは弱く、苦味は強く評価され、コク（ボディ）は焙煎度でほとんど変わりませんでした（Münchowら 2020）。</p>
+</div>
+</section>
 <section class="band sec" id="tables">
 <div class="wrap">
  <h2>焙煎した豆は生豆より水分とショ糖が減りメラノイジンが増える</h2>
@@ -72,9 +82,9 @@
 <section class="band sec" id="trace">
 <div class="wrap">
  <h2>微量成分は1%に満たないが香りと苦味を決める</h2>
- <p class="sub" style="max-width:70ch">円グラフでは見えないほど少ない物質の変化です。「焙煎で比べる」では焙煎による変化を、「精製方法で比べる」では1つの成分を4つの精製方法で比べられます。</p>
+ <p class="sub">円グラフでは見えないほど少ない物質の変化です。「焙煎で比べる」では焙煎による変化を、「精製方法で比べる」では1つの成分を4つの精製方法で比べられます。</p>
  <p class="note">グラフの縦軸は、量を正確に比べるデータが少ないため、それぞれ最も多くなる条件をおよそ100とした指数です。黒い縦線がいまの焙煎度です。</p>
- <div class="ctl mode"><span class="lab">表示</span><div class="seg" id="tmode"><button data-m="t">焙煎で比べる</button><button data-m="p">精製方法で比べる</button></div></div>
+ <div class="ctl mode"><span class="lab">表示</span><div class="seg" id="tmode"><button data-m="t">焙煎</button><button data-m="p">精製方法</button></div></div>
  <div class="chips" id="tchips"></div>
  <div class="cerr" id="terr" role="status"></div>
  <svg class="lc" id="tchart" role="img" aria-label="焙煎度ごとの微量成分の指数の折れ線グラフ"></svg>
@@ -86,22 +96,24 @@
 <div class="wrap">
  <h2>焙煎が進むと味の材料の割合が減り焙煎で生まれた物質の割合が増える</h2>
  <p class="sub">横軸は焙煎度、縦軸はその時点の豆の中での割合です。黒い縦線がいまの焙煎度で、グラフを押すと押した位置の焙煎度に切り替わります。</p>
+ <p class="sub">線の高さは豆の中の量で、味の強さではありません。メラノイジンは量が多くても苦味の主役ではなく、強い苦味は1%に満たないフェニルインダン類が生みます。酸味が弱くなるのも苦味に隠れるからではなく、クエン酸・リンゴ酸やクロロゲン酸そのものが減るためです。</p>
  <div class="ctl mode"><span class="lab">表示</span><div class="seg" id="cmode"><button data-m="g">4つのグループ</button><button data-m="c">成分を選ぶ（％）</button></div></div>
  <div class="chips" id="chips"></div>
  <div class="cerr" id="cerr" role="status"></div>
  <svg class="lc" id="chart" role="img" aria-label="焙煎度ごとの成分の割合の折れ線グラフ"></svg>
  <div class="cleg" id="cleg"></div>
+ <dl class="tdesc" id="cdesc"></dl>
  <p class="note" style="margin-top:8px">成分は同時に5つまで表示できます。縦軸の目盛りは表示している線に合わせて変わります。</p>
 </div>
 </section>
 <section class="band sec" id="summary">
 <div class="wrap">
  <h2>焙煎は味を作り変え精製方法と品種は焙煎前の味の材料を変える</h2>
- <p class="sub" style="max-width:70ch">コーヒーの味は、生豆にどんな味の材料があるかと、焙煎でその材料がどう変わるかで決まります。</p>
+ <p class="sub">コーヒーの味は、生豆にどんな味の材料があるかと、焙煎でその材料がどう変わるかで決まります。</p>
  <div class="why">
   <div><h3>焙煎で味が変わる</h3><p>甘い香り・焙煎香・強い苦味は焙煎で生まれ、花や果実の香りは焙煎が進むと減ります。微量成分のグラフの「焙煎で比べる」で見られます。</p></div>
-  <div><h3>精製方法は味の材料を変える</h3><p>精製方法によって、生豆の段階でブドウ糖・果糖、乳酸、エステル類、GABA、酢酸の量が変わります。円グラフに出る大きな成分はほとんど変わりません。焙煎が進むと差は小さくなります。微量成分のグラフの「精製方法で比べる」で見られます。</p></div>
-  <div><h3>品種も味の材料を変える</h3><p>ロブスタ種はアラビカ種よりカフェインとクロロゲン酸が多く、ショ糖と脂質が少ないので、苦味が強く出やすくなります。アラビカ種の中でも、ショ糖・トリゴネリン・クロロゲン酸・カフェインの量は品種ごとに違い、ゲイシャはリモネンなど花や果実のような香りの成分が多いと報告されています。このページのグラフはアラビカ種を想定していて、品種の違いは入れていません。</p></div>
+  <div><h3>精製方法は味の材料を変える</h3><p>精製方法によって、生豆の段階でブドウ糖・果糖、乳酸、エステル類、GABA、酢酸の量が変わります。円グラフに出る大きな成分はほとんど変わりません。焙煎が進むと差は小さくなります。微量成分のグラフの「精製方法」で見られます。</p></div>
+  <div><h3>品種も味の材料を変える</h3><p>ロブスタ種はアラビカ種よりカフェインとクロロゲン酸が多く、ショ糖と脂質が少ないので、苦味が強く出やすくなります。アラビカ種の中でも、ショ糖・トリゴネリン・クロロゲン酸・カフェインの量は品種ごとに違い、ゲイシャはリモネンなど花や果実のような香りの成分が多いと報告されています。このページのグラフはアラビカ種を想定していて、品種の違いは入れていません。今度品種に関しても調べてみます。</p></div>
  </div>
 </div>
 </section>
@@ -127,11 +139,12 @@
   <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8778917/">アラビカ種とロブスタ種の成分の違い</a></li>
   <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8958313/">ケニアのアラビカ種の品種ごとの成分の違い</a></li>
   <li><a href="https://hal.inrae.fr/hal-04553016v1/document">ゲイシャの香りの成分とテルペンの合成（INRAE）</a></li>
+  <li><a href="https://doi.org/10.3390/beverages6020029">焙煎度・焙煎時間と味の官能評価（Münchowら, Beverages 2020）</a></li>
   <li><a href="https://pubmed.ncbi.nlm.nih.gov/29091435/">焙煎豆に残る二酸化炭素（Smrkeら, Journal of Agricultural and Food Chemistry 2017）</a></li>
  </ul>
 </div>
 </section>
 
-<script src="js/main.js"></script>
+<script src="js/main.js?v=20261220"></script>
 </body>
 </html>
