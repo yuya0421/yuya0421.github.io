@@ -41,3 +41,26 @@ window.addEventListener("mousemove", (event) => {
 
 // ページ読み込み直後（マウスがまだ動いていない状態）は黒目を中央にしておく
 movePupils(window.innerWidth / 2, window.innerHeight / 2);
+
+// ---- スクロールで出てくる演出 ----
+// class="reveal" の要素が画面に入ったら .is-visible を付ける（見た目は style.css）。
+// IntersectionObserver が使えない古いブラウザでは、最初から全部見せる。
+(function () {
+  const targets = document.querySelectorAll(".reveal");
+  if (!("IntersectionObserver" in window)) {
+    targets.forEach((el) => el.classList.add("is-visible"));
+    return;
+  }
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          io.unobserve(entry.target);   // 一度出たら、もう隠さない
+        }
+      });
+    },
+    { rootMargin: "0px 0px -8% 0px" }
+  );
+  targets.forEach((el) => io.observe(el));
+})();

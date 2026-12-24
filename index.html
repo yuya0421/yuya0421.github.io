@@ -24,18 +24,21 @@
   <meta name="twitter:card" content="summary_large_image" />
   <!-- 見た目（デザイン）を別ファイル style.css から読み込みます。
        ?v= の日付は style.css を変えるたびに更新する（ブラウザに古いCSSが残るのを防ぐため） -->
-  <link rel="stylesheet" href="style.css?v=20261224" />
+  <link rel="stylesheet" href="style.css?v=20261224b" />
   <!-- 文字は M PLUS 1p（Google Fonts）に統一。太さは 400 / 500 / 700 / 800 を使う -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;500;700;800&display=swap" />
   <!-- 今の時間帯（朝・昼・夕方・夜）を <html data-time="..."> に入れる。
-       ヘッダーの風景が時間で変わる。朝の絵が一瞬見えるちらつきを防ぐため、本文より前の<head>で実行する -->
+       ヘッダーの風景が時間で変わる。朝の絵が一瞬見えるちらつきを防ぐため、本文より前の<head>で実行する。
+       あわせて <html class="js"> を付ける -->
   <script>
     (function () {
       var h = new Date().getHours();
       var t = h >= 5 && h < 10 ? "morning" : h >= 10 && h < 16 ? "day" : h >= 16 && h < 19 ? "evening" : "night";
       document.documentElement.setAttribute("data-time", t);
+      // JavaScriptが動くときだけ、スクロールで出てくる演出のために最初は隠しておく（script.js）
+      document.documentElement.classList.add("js");
     })();
   </script>
   <!-- タブに表示される小さなアイコン（ドット絵の家） -->
@@ -43,51 +46,58 @@
 </head>
 
 <body>
-  <!-- ページ上部のヘッダー。背景はドット絵の風景（img/hero-*.png。時間帯で切り替わる） -->
+  <!-- ページ上部のヘッダー。背景は画面いっぱいのドット絵の風景（img/hero-*.png。時間帯で切り替わる）。
+       風景の下端はドットで本文の背景色に溶けていくので、本文と切れ目なくつながる -->
   <header class="hero">
-    <!-- タイトルの窓。左にアイコン、右にサイト名 -->
-    <div class="title-window">
+    <!-- 右上の小さなナビ。ページ内の各セクションへ移動する -->
+    <nav class="topnav" aria-label="ページ内リンク">
+      <a href="#about">はじめまして</a>
+      <a href="#works">作ったもの</a>
+      <a href="#note">note</a>
+    </nav>
+
+    <div class="hero-inner">
       <!-- ↓ 四角いアイコン。マウスを動かすと中の黒目がカーソルを追いかけます -->
       <div class="avatar" aria-hidden="true">
         <span class="eye"><span class="pupil"></span></span>
         <span class="eye"><span class="pupil"></span></span>
       </div>
-      <div>
-        <h1>丁寧な生活</h1>
-        <p class="tagline">気になったことを、ていねいに。</p>
-      </div>
+      <h1>丁寧な生活</h1>
+      <p class="tagline">気になったことを、ていねいに。</p>
     </div>
   </header>
 
-  <!-- メインの本文。セクションは箱で囲まず、罫線と余白で区切る -->
+  <!-- メインの本文。箱や線で区切らず、番号つきの見出しと余白で区切る。
+       class="reveal" の要素は、スクロールで見えたときにふわっと出てくる（script.js） -->
   <main>
-    <!-- 自己紹介。サイトの要旨なので、ラベンダーの面に置く -->
-    <section class="intro">
+    <!-- 01 自己紹介と、興味のあること -->
+    <section id="about" class="reveal">
+      <p class="eyebrow"><span>01</span>About</p>
       <h2>はじめまして</h2>
-      <p>
+      <p class="intro-text">
         いろいろなことに興味を持ち、気になったら調べたり、手を動かして作ったりしています。
         ひとつひとつを丁寧に見ていくことで、毎日の暮らしを少しずつ豊かにしていくのが目標です。
         ここには、作ったものや書いた文章を置いていきます。
       </p>
-    </section>
-
-    <!-- 興味のあること -->
-    <section>
-      <h2>興味のあること</h2>
-      <ul class="dots">
+      <h3 class="sub-head">興味のあること</h3>
+      <ul class="interests">
         <li>Webサイト制作（HTML / CSS / JavaScript）</li>
         <li>コーヒー・エスプレッソ（産地、焙煎、淹れ方）</li>
         <li>将来的には自分の作ったものを販売すること</li>
       </ul>
     </section>
 
-    <!-- 作ったもの。coffee-bean-change/・sharoushi-quest/・coffee-note/ に置いたアプリへのリンク。
-         1つのアプリ（a.app）全体が1つのリンク。画像はそれぞれのフォルダの img/card.webp -->
-    <section>
-      <h2>作ったもの</h2>
-      <p class="lead">ブラウザだけで動く、登録不要のアプリを3つ公開しています。</p>
+    <!-- 02 作ったもの。coffee-bean-change/・sharoushi-quest/・coffee-note/ に置いたアプリへのリンク。
+         1つのアプリ（a.app）全体が1つのリンク。画像はそれぞれのフォルダの img/card.webp。
+         2つ目のアプリは画像と説明の左右を入れ替えて、ジグザグに並べる（style.css） -->
+    <section id="works">
+      <div class="reveal">
+        <p class="eyebrow"><span>02</span>Works</p>
+        <h2>作ったもの</h2>
+        <p class="lead">ブラウザだけで動く、登録不要のアプリを3つ公開しています。</p>
+      </div>
 
-      <a class="app" href="coffee-bean-change/">
+      <a class="app reveal" href="coffee-bean-change/">
         <div class="app-shot">
           <img src="coffee-bean-change/img/card.webp" width="480" height="360" loading="lazy" alt="焙煎度ハイの豆の中身の円グラフ。味の材料が減り、焙煎で生まれた物質が増えている" />
         </div>
@@ -104,11 +114,11 @@
             <li>精製方法で比べる</li>
             <li>スマホ対応</li>
           </ul>
-          <span class="btn">みてみる ▶</span>
+          <span class="btn">みてみる<span aria-hidden="true"> →</span></span>
         </div>
       </a>
 
-      <a class="app" href="sharoushi-quest/">
+      <a class="app reveal" href="sharoushi-quest/">
         <div class="app-shot">
           <img src="sharoushi-quest/img/card.webp" width="480" height="360" loading="lazy" alt="ホーム画面。ドット絵のコーヒーカップと「社労士ドリップクエスト」のタイトル、称号のバー" />
         </div>
@@ -125,11 +135,11 @@
             <li>苦手ぶんせき付き</li>
             <li>スマホ対応</li>
           </ul>
-          <span class="btn">あそんでみる ▶</span>
+          <span class="btn">あそんでみる<span aria-hidden="true"> →</span></span>
         </div>
       </a>
 
-      <a class="app" href="coffee-note/">
+      <a class="app reveal" href="coffee-note/">
         <div class="app-shot">
           <img src="coffee-note/img/card.webp" width="480" height="360" loading="lazy" alt="レベル画面。王冠をかぶったドット絵のキャラクターと、記録するほど育つステータスのバー" />
         </div>
@@ -146,31 +156,31 @@
             <li>ドリップレシピとタイマー</li>
             <li>スマホ対応</li>
           </ul>
-          <span class="btn">つかってみる ▶</span>
+          <span class="btn">つかってみる<span aria-hidden="true"> →</span></span>
         </div>
       </a>
     </section>
 
-    <!-- noteの新着記事。中身は note.js が data/notes.json から作る -->
-    <section>
+    <!-- 03 noteの新着記事。中身は note.js が data/notes.json から作る -->
+    <section id="note" class="reveal">
+      <p class="eyebrow"><span>03</span>Note</p>
       <h2>noteの新着</h2>
       <p class="lead">作ったものの話や、日々の気づきをnoteに書いています。</p>
       <ul class="note-list" id="note-list" hidden></ul>
-      <p class="more"><a href="https://note.com/chige18" target="_blank" rel="noopener">noteで記事をすべて読む ▶</a></p>
+      <p class="more"><a href="https://note.com/chige18" target="_blank" rel="noopener">noteで記事をすべて読む<span aria-hidden="true"> →</span></a></p>
     </section>
   </main>
 
   <!-- ページ下部のフッター -->
   <footer>
-    <p>&copy; 2026 yuya</p>
     <!-- アクセスカウンタ。外部の無料バッジサービス(visitor-badge)を利用 -->
     <p class="visitor-badge">
       <img src="https://visitor-badge.laobi.icu/badge?page_id=yuya0421.ichige-homepage" alt="アクセスカウンター" />
     </p>
   </footer>
 
-  <!-- カーソルを追いかける目のアニメーション処理 -->
-  <script src="script.js?v=20261219b"></script>
+  <!-- カーソルを追いかける目と、スクロールで出てくる演出 -->
+  <script src="script.js?v=20261224"></script>
   <!-- noteの新着記事を並べる処理 -->
   <script src="note.js?v=20261213"></script>
 </body>
