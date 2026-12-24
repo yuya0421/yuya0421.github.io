@@ -230,7 +230,7 @@ main > section.intro + section {
   background: var(--brand-main);
 }
 
-/* ---- 作ったもの：アプリ1つ＝スクショの台＋説明 ---- */
+/* ---- 作ったもの：アプリ1つ＝画面の画像1枚＋説明 ---- */
 .app {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
@@ -255,39 +255,23 @@ main > section.intro + section {
   outline-offset: 6px;
 }
 
-/* スクショの台：淡い空色の面。スマホ画面のように3枚を並べ、下を少し切る */
-.app-shots {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 6%;
-  height: 230px;
-  padding: 20px 14px 0;
-  overflow: hidden;
-  background: var(--bg-sky);
+/* アプリの画面の画像（1枚）。紺の枠と段々の角でドット絵らしく */
+.app-shot {
+  padding: 3px;
+  background: var(--ink);
   clip-path: var(--px-corner);
 }
 
-.app-shots img {
-  width: 29%;
+.app-shot img {
+  display: block;
+  width: 100%;
   height: auto;
-  aspect-ratio: 480 / 760;
-  object-fit: cover;
-  object-position: top;
-  border: 3px solid var(--ink);
-  border-bottom: 0;
-  transform: translateY(14px);
-  transition: transform 0.15s steps(3);   /* steps でカクカク動かす */
+  clip-path: var(--px-corner);
 }
 
-.app-shots img:nth-child(2) {
-  width: 33%;
-  transform: translateY(0);
-}
-
-/* マウスを乗せるとスクショが少し持ち上がる */
-.app:hover .app-shots img { transform: translateY(6px); }
-.app:hover .app-shots img:nth-child(2) { transform: translateY(-6px); }
+/* マウスを乗せると画像が少し持ち上がる（steps でカクカク動かす） */
+.app-shot { transition: transform 0.15s steps(3); }
+.app:hover .app-shot { transform: translateY(-4px); }
 
 .app-label {
   font-size: var(--fs-note);
@@ -457,7 +441,7 @@ footer::before {
 
 /* 動きを減らす設定のユーザーにはアニメーションしない */
 @media (prefers-reduced-motion: reduce) {
-  .app-shots img,
+  .app-shot,
   .btn {
     transition: none;
   }
