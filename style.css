@@ -1,286 +1,317 @@
 /* =========================================================
    style.css : ページの見た目（色・大きさ・余白）を決めるファイル
-   HTMLの class="..." と対応しています。数字や色を変えると
-   見た目がどう変わるか、実際に試しながら覚えるのがおすすめです。
+   HTMLの class="..." と対応しています。
 
-   デザインの決まり（ブランド仕様）
-   ・色は下の :root の変数だけを使う。ここにない色は足さない
-   ・文字は M PLUS 1p に統一。大きさは5段階だけ（--fs-title 〜 --fs-note）
-   ・強調は文字の太さと色、余白でつける。影（box-shadow）とグラデーションは使わない
-   ・箱を並べず、見出しの左の縦線・罫線・余白で区切る
-   ・見出しは左寄せ。中央寄せにしない
-   ・ドット絵らしさは、ヘッダーの風景と、角を段々に欠いた形（clip-path）で出す
+   方針：明るいミニマル。画面いっぱいのドット絵の風景から、本文へ切れ目なくつながる。
+   箱や区切り線は使わず、余白・大きな見出し・番号のラベルでメリハリをつける。
+   色はブランドの配色だけ。影とグラデーションは使わない。
    ========================================================= */
 
+/* ===== 色と文字の大きさ（ここにない値は使わない） ===== */
 :root {
-  /* ブランド色：面・線・図形に使う。明るい背景の上の文字色には使わない */
-  --brand-main: #44a8f4;     /* スカイブルー：見出しの縦線、ボタンの面 */
-  --brand-sub: #7a97df;      /* ペリウィンクル：補助の線 */
-  --brand-accent: #d0c4e5;   /* ラベンダー：タグの面 */
-  /* 文字 */
-  --ink: #1e2a44;            /* 本文・見出し */
-  --ink-sub: #55607a;        /* 補足・日付 */
-  --ink-blue: #1769aa;       /* 文字で青を使うとき（リンク） */
+  /* ブランドの色（面・線・図形に使う。明るい背景の上の文字には使わない） */
+  --brand-main: #44a8f4;    /* スカイブルー */
+  --brand-sub: #7a97df;     /* ペリウィンクル */
+  --brand-accent: #d0c4e5;  /* ラベンダー */
+  /* 文字の色 */
+  --ink: #1e2a44;           /* 本文・見出し */
+  --ink-sub: #55607a;       /* 補足 */
+  --ink-blue: #1769aa;      /* 文字で青を使うとき（リンクなど） */
   /* 背景 */
-  --bg: #fafbfe;             /* 基本の背景（純白は使わない） */
-  --bg-lavender: #f2eff9;    /* 要旨・フッター */
-  --bg-sky: #eaf5fe;         /* スクショの台、マウスを乗せたとき */
-  --line: #d9deea;           /* 罫線 */
+  --bg: #fafbfe;            /* 基本の背景。風景の下端もこの色に溶ける */
+  --bg-lavender: #f2eff9;
+  --bg-sky: #eaf5fe;
+  --line: #d9deea;          /* 罫線 */
 
   /* 文字の大きさは5段階だけ */
-  --fs-title: 40px;          /* サイト名 */
-  --fs-h2: 26px;             /* セクションの見出し */
-  --fs-h3: 20px;             /* アプリ名など */
-  --fs-body: 16px;           /* 本文 */
-  --fs-note: 13px;           /* 日付・ラベル・タグ */
+  --fs-title: 64px;   /* サイト名 */
+  --fs-h2: 32px;      /* セクションの見出し */
+  --fs-lg: 20px;      /* アプリ名・自己紹介の本文 */
+  --fs-body: 16px;    /* 本文 */
+  --fs-note: 13px;    /* ラベル・日付・タグ */
 
-  /* ドット絵の角：四隅を2段（4px ずつ）欠く形 */
-  --px-corner: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px,
-    calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px),
-    calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%,
-    8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px));
+  --wrap: 1040px;     /* 本文の最大幅 */
+  --gap-section: 128px;
 }
 
-/* ページ全体の共通設定 */
-* {
+/* ===== 全体 ===== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  font-family: "M PLUS 1p", system-ui, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+  font-family: "M PLUS 1p", sans-serif;
   font-size: var(--fs-body);
-  font-weight: 400;
-  line-height: 1.8;
+  line-height: 1.9;
   color: var(--ink);
   background: var(--bg);
-  /* ページが短くてもフッターが画面の一番下に来るように、縦に並べて main を伸ばす */
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
 }
 
 img {
-  display: block;
   max-width: 100%;
 }
 
 a {
   color: var(--ink-blue);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
 }
 
-a:hover {
-  text-decoration-thickness: 2px;
-}
-
-a:focus-visible {
-  outline: 2px dashed var(--ink-blue);
+:focus-visible {
+  outline: 2px solid var(--ink-blue);
   outline-offset: 4px;
 }
 
-/* ---- ヘッダー：ドット絵の風景（横400×縦128ドット） ----
-   1ドット＝1画素のPNGを、image-rendering: pixelated でぼかさずに拡大する。
-   cover で画面いっぱいに広げ、地面（下）を基準にそろえる。
-   横位置15%：スマホで左右が切れても、家と木が見えるようにしている。
-   どの時間帯の絵を使うかは index.html の <head> のスクリプトが <html data-time="..."> に入れる */
+/* ===== ヒーロー：画面いっぱいのドット絵の風景 ===== */
 .hero {
-  min-height: 340px;
+  position: relative;
   display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 44px 20px 0;
+  flex-direction: column;
+  min-height: clamp(520px, 82vh, 860px);
+  padding: 0 max(6vw, 20px);
+  /* 風景は下端を合わせて敷く。下端のディザの帯が本文の背景色につながる */
   background: var(--bg-sky) url("img/hero-morning.png") 15% 100% / cover no-repeat;
   image-rendering: pixelated;
+  color: var(--ink);
 }
 
-[data-time="day"] .hero     { background-image: url("img/hero-day.png"); }
-[data-time="evening"] .hero { background-color: var(--brand-sub); background-image: url("img/hero-evening.png"); }
-[data-time="night"] .hero   { background-color: var(--ink); background-image: url("img/hero-night.png"); }
+[data-time="day"] .hero { background-image: url("img/hero-day.png"); }
+[data-time="evening"] .hero { background-image: url("img/hero-evening.png"); }
+[data-time="night"] .hero { background-image: url("img/hero-night.png"); }
 
-/* タイトルの窓：角をドット状に欠いた面。左に空色の縦線 */
-.title-window {
+/* 夕方と夜は空が暗いので、文字を明るい色にする */
+[data-time="evening"] .hero,
+[data-time="night"] .hero {
+  color: var(--bg);
+}
+
+/* 右上のナビ */
+.topnav {
+  width: 100%;
+  max-width: var(--wrap);
+  margin: 0 auto;
   display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 18px 28px 18px 24px;
-  background: var(--bg);
-  border-left: 8px solid var(--brand-main);
-  clip-path: var(--px-corner);
+  justify-content: flex-end;
+  gap: 28px;
+  padding: 24px 0;
+  font-size: var(--fs-note);
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
-/* 四角いアイコン。角をドット状に欠く */
-.avatar {
-  width: 64px;
-  height: 52px;
-  flex: none;
-  background: var(--brand-main);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  clip-path: var(--px-corner);
+.topnav a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  padding-bottom: 2px;
 }
 
-/* 目（白目）。中に黒目(.pupil)を1つ持つ */
-.eye {
-  width: 16px;
-  height: 16px;
-  background: var(--bg);
-  position: relative;          /* 黒目を中央に絶対配置するための基準 */
+.topnav a:hover {
+  border-bottom-color: currentColor;
 }
 
-/* 黒目。script.js が transform で位置をずらしてカーソルを追いかけさせる */
-.pupil {
-  width: 8px;
-  height: 8px;
-  background: var(--ink);
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  margin: -4px 0 0 -4px;
+/* サイト名とアイコン。空の上に直接置く */
+.hero-inner {
+  width: 100%;
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding-top: clamp(32px, 9vh, 96px);
 }
 
 .hero h1 {
   font-size: var(--fs-title);
   font-weight: 800;
-  line-height: 1.25;
+  line-height: 1.2;
   letter-spacing: 0.04em;
 }
 
 .tagline {
-  font-size: var(--fs-body);
+  margin-top: 12px;
+  font-size: var(--fs-lg);
   font-weight: 500;
-  color: var(--ink-sub);
+  letter-spacing: 0.08em;
 }
 
-/* ---- 本文 ---- */
+/* 四角いアイコン。黒目は script.js が動かす（白目16px・黒目8px） */
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 64px;
+  height: 52px;
+  margin-bottom: 20px;
+  background: var(--brand-main);
+  border: 3px solid var(--ink);
+}
+
+[data-time="evening"] .avatar,
+[data-time="night"] .avatar {
+  border-color: var(--bg);
+}
+
+.eye {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  background: var(--bg);
+}
+
+.pupil {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 8px;
+  height: 8px;
+  background: var(--ink);
+}
+
+/* ===== 本文 ===== */
 main {
-  flex: 1;
-  width: 100%;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 56px 20px 40px;
+  padding: 0 max(6vw, 20px);
 }
 
-/* セクションは箱で囲まず、上の罫線と余白で区切る */
+/* どのセクションも同じ幅・同じ左端にそろえる（文章の行は .intro-text などで短くする） */
 main > section {
-  padding: 40px 0;
-  border-top: 1px solid var(--line);
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding-top: var(--gap-section);
 }
 
 main > section:first-child {
-  border-top: 0;
+  padding-top: 72px;
 }
 
-/* 見出し：左に空色の縦線 */
-h2 {
-  font-size: var(--fs-h2);
+/* 番号つきのラベル（01 — About など） */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: var(--fs-note);
   font-weight: 700;
-  line-height: 1.35;
-  padding-left: 16px;
-  border-left: 8px solid var(--brand-main);
-  margin-bottom: 16px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-blue);
 }
 
-h3 {
-  font-size: var(--fs-h3);
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-/* 見出しの下の一文（このセクションに何があるか） */
-.lead {
-  color: var(--ink-sub);
-  margin-bottom: 24px;
-}
-
-/* 自己紹介：サイトの要旨なので、ラベンダーの面に置く */
-.intro {
-  padding: 32px 32px 36px;
-  background: var(--bg-lavender);
-  clip-path: var(--px-corner);
-}
-
-main > section.intro + section {
-  border-top: 0;
-}
-
-/* 箇条書きの「・」を、小さな四角いドットに置き換える */
-.dots {
-  list-style: none;
-}
-
-.dots li {
-  position: relative;
-  padding-left: 20px;
-  margin-bottom: 6px;
-}
-
-.dots li::before {
+.eyebrow span::after {
   content: "";
-  position: absolute;
-  left: 2px;
-  top: 0.75em;
-  width: 6px;
-  height: 6px;
+  display: inline-block;
+  width: 32px;
+  height: 2px;
+  margin-left: 12px;
+  vertical-align: middle;
   background: var(--brand-main);
 }
 
-/* ---- 作ったもの：アプリ1つ＝画面の画像1枚＋説明 ---- */
+h2 {
+  font-size: var(--fs-h2);
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+}
+
+.lead {
+  margin-top: 12px;
+  color: var(--ink-sub);
+}
+
+/* 01 自己紹介 */
+.intro-text {
+  max-width: 720px;
+  margin-top: 24px;
+  font-size: var(--fs-lg);
+  line-height: 2;
+}
+
+.sub-head {
+  margin-top: 48px;
+  font-size: var(--fs-note);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ink-sub);
+}
+
+.interests {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-top: 12px;
+}
+
+.interests li {
+  padding: 6px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+/* ===== 02 作ったもの：画像を大きく、左右を入れ替えながら並べる ===== */
 .app {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: 28px;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 56px;
   align-items: center;
+  margin-top: 72px;
   color: var(--ink);
   text-decoration: none;
-  padding: 24px 0;
 }
 
-.app + .app {
-  border-top: 1px dashed var(--line);
+/* 2つ目は画像を右に */
+.app:nth-of-type(even) {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
 }
 
-.app:hover .btn {
-  background: var(--ink);
-  color: var(--bg);
+.app:nth-of-type(even) .app-shot {
+  order: 2;
 }
 
-.app:focus-visible {
-  outline: 2px dashed var(--ink-blue);
-  outline-offset: 6px;
-}
-
-/* アプリの画面の画像（1枚）。紺の枠と段々の角でドット絵らしく */
+/* 画像の台：淡い空色の面に、画面の画像を置く */
 .app-shot {
-  padding: 3px;
-  background: var(--ink);
-  clip-path: var(--px-corner);
+  padding: clamp(20px, 4vw, 40px);
+  background: var(--bg-sky);
+  border-radius: 8px;
 }
 
 .app-shot img {
   display: block;
   width: 100%;
   height: auto;
-  clip-path: var(--px-corner);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  transition: transform 0.4s ease;
 }
 
-/* マウスを乗せると画像が少し持ち上がる（steps でカクカク動かす） */
-.app-shot { transition: transform 0.15s steps(3); }
-.app:hover .app-shot { transform: translateY(-4px); }
+.app:hover .app-shot img {
+  transform: translateY(-6px);
+}
 
 .app-label {
   font-size: var(--fs-note);
-  font-weight: 500;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   color: var(--ink-sub);
 }
 
 .app-body h3 {
-  margin-bottom: 8px;
+  margin-top: 4px;
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.app-body > p:not(.app-label) {
+  margin-top: 12px;
 }
 
 /* 特徴タグ：ラベンダーの面に紺の文字 */
@@ -289,160 +320,193 @@ main > section.intro + section {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin: 14px 0 18px;
+  margin-top: 16px;
 }
 
 .tags li {
+  padding: 2px 10px;
   font-size: var(--fs-note);
   font-weight: 500;
-  padding: 2px 10px;
-  background: var(--brand-accent);
+  background: var(--bg-lavender);
+  border-radius: 999px;
 }
 
-/* ボタン：空色の面に紺の文字（白文字は読みにくいので使わない）。角はドット状 */
+/* 「みてみる →」：青い文字の下に線。乗せると矢印が少し右へ */
 .btn {
   display: inline-block;
-  padding: 8px 22px;
+  margin-top: 20px;
+  padding-bottom: 2px;
   font-weight: 700;
-  background: var(--brand-main);
-  color: var(--ink);
-  clip-path: var(--px-corner);
-  transition: background 0.1s steps(2);
+  color: var(--ink-blue);
+  border-bottom: 2px solid var(--brand-main);
 }
 
-/* ---- noteの新着：サムネイル＋日付・タイトルの行を罫線で区切って並べる ----
-   中身は note.js が作る（li > a.note-card > img, .note-date, .note-title） */
+.btn span {
+  display: inline-block;
+  margin-left: 6px;
+  transition: transform 0.3s ease;
+}
+
+.app:hover .btn span {
+  transform: translateX(4px);
+}
+
+.app:focus-visible {
+  outline-offset: 8px;
+}
+
+/* ===== 03 noteの新着：3列に並べる ===== */
 .note-list {
   list-style: none;
-  margin-bottom: 20px;
-}
-
-.note-list[hidden] {
-  display: none;
-}
-
-.note-list li + li {
-  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px 28px;
+  margin-top: 40px;
 }
 
 .note-card {
-  display: grid;
-  grid-template-columns: 152px minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  column-gap: 20px;
-  align-items: start;
-  padding: 14px 8px;
+  display: block;
   color: var(--ink);
   text-decoration: none;
 }
 
-.note-card:hover {
+.note-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 800 / 419;
+  object-fit: cover;
+  border-radius: 6px;
   background: var(--bg-sky);
+}
+
+.note-date {
+  display: block;
+  margin-top: 12px;
+  font-size: var(--fs-note);
+  color: var(--ink-sub);
+  letter-spacing: 0.04em;
+}
+
+.note-title {
+  display: block;
+  margin-top: 2px;
+  font-weight: 500;
+  line-height: 1.7;
 }
 
 .note-card:hover .note-title {
   text-decoration: underline;
+  text-decoration-color: var(--brand-main);
+  text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }
 
-/* サムネイルは写真なので、ドット化せずなめらかに表示する */
-.note-card img {
-  grid-row: 1 / 3;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1.91 / 1;      /* noteのサムネイルの縦横比 */
-  object-fit: cover;
-  clip-path: var(--px-corner);
-}
-
-.note-date {
-  font-size: var(--fs-note);
-  color: var(--ink-sub);
-}
-
-.note-title {
-  font-weight: 500;
-  line-height: 1.6;
-}
-
 .more {
+  margin-top: 40px;
   text-align: right;
+  font-weight: 700;
 }
 
-/* ---- フッター：ラベンダーの面。上辺にドット状の段々を付けて、風景のドット絵とつなげる ---- */
+.more a {
+  text-decoration: none;
+  border-bottom: 2px solid var(--brand-main);
+  padding-bottom: 2px;
+}
+
+/* ===== フッター：本文と同じ背景に、小さな文字だけ ===== */
 footer {
-  position: relative;
-  margin-top: 24px;
-  padding: 28px 20px 32px;
+  margin-top: var(--gap-section);
+  padding: 48px 20px 56px;
   text-align: center;
   font-size: var(--fs-note);
   color: var(--ink-sub);
-  background: var(--bg-lavender);
+  letter-spacing: 0.08em;
 }
 
-/* 4px角のドットを、間をあけて並べた段々 */
-footer::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -8px;
-  height: 8px;
-  background:
-    linear-gradient(var(--bg-lavender), var(--bg-lavender)) 0 4px / 100% 4px no-repeat,
-    repeating-linear-gradient(90deg, var(--bg-lavender) 0 4px, transparent 4px 8px) 0 0 / 100% 4px no-repeat;
+.visitor-badge {
+  margin-top: 8px;
 }
 
-.visitor-badge img {
-  margin: 10px auto 0;
+/* ===== スクロールで出てくる演出（script.js が .is-visible を付ける） =====
+   JavaScript が動かないときは <html class="js"> が付かないので、最初から全部見える */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
 }
 
-/* ---- スマホなど狭い画面 ---- */
-@media (max-width: 600px) {
+.js .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ===== スマホ ===== */
+@media (max-width: 760px) {
   :root {
-    --fs-title: 30px;
-    --fs-h2: 22px;
+    --fs-title: 40px;
+    --fs-h2: 26px;
+    --fs-lg: 18px;
+    --gap-section: 88px;
   }
 
   .hero {
-    min-height: 300px;
-    padding-top: 28px;
+    min-height: clamp(440px, 64vh, 640px);
   }
 
-  .title-window {
-    gap: 14px;
-    padding: 14px 18px 14px 16px;
+  .topnav {
+    gap: 18px;
+    padding: 18px 0;
   }
 
-  .avatar {
-    width: 52px;
-    height: 44px;
-  }
-
-  main {
-    padding-top: 36px;
-  }
-
-  .intro {
-    padding: 24px 20px 28px;
-  }
-
-  /* アプリはスクショの台の下に説明を置く */
-  .app {
+  .app,
+  .app:nth-of-type(even) {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 24px;
+    margin-top: 56px;
+  }
+
+  .app:nth-of-type(even) .app-shot {
+    order: 0;
+  }
+
+  /* noteは、左に小さな画像・右に文字の一覧にする */
+  .note-list {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin-top: 28px;
   }
 
   .note-card {
-    grid-template-columns: 112px minmax(0, 1fr);
-    column-gap: 14px;
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 16px;
+  }
+
+  .note-card img {
+    grid-row: 1 / 3;
+  }
+
+  .note-date {
+    margin-top: 0;
   }
 }
 
-/* 動きを減らす設定のユーザーにはアニメーションしない */
+/* 動きを減らす設定の人には、演出をすべて止める */
 @media (prefers-reduced-motion: reduce) {
-  .app-shot,
-  .btn {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .app-shot img,
+  .btn span {
     transition: none;
   }
 }
