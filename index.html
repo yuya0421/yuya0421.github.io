@@ -53,8 +53,8 @@
     <nav class="topnav" aria-label="ページ内リンク">
       <a href="#about">はじめまして</a>
       <a href="#works">作ったもの</a>
-      <a href="100/">100のこと</a>
       <a href="#note">note</a>
+      <a href="#me100">100のこと</a>
     </nav>
 
     <div class="hero-inner">
@@ -171,6 +171,17 @@
       <ul class="note-list" id="note-list" hidden></ul>
       <p class="more"><a href="https://note.com/chige18" target="_blank" rel="noopener">noteで記事をすべて読む<span aria-hidden="true"> →</span></a></p>
     </section>
+
+    <!-- 04 わたしを表す100のこと。つながりの図は 100/graph.js が描く（データは me100.js と 100/graph-data.js）。
+         番号付きの一覧は 100/ のページにある -->
+    <section id="me100" class="reveal">
+      <p class="eyebrow"><span>04</span>100 Things</p>
+      <h2>わたしを表す100のこと</h2>
+      <div class="graph" id="graph" data-label="わたしを表す100のことを、近いもの同士を線でつないだ図。言葉の一覧は「一覧で見る」のページにあります。"></div>
+      <ul class="graph-legend" id="graph-legend" aria-label="色の分け方"></ul>
+      <p class="graph-hint">言葉にマウスを乗せる（スマホはタップする）と、つながっている言葉が明るくなります。</p>
+      <p class="more"><a href="100/">一覧で見る<span aria-hidden="true"> →</span></a></p>
+    </section>
   </main>
 
   <!-- ページ下部のフッター -->
@@ -183,7 +194,10 @@
 
   <!-- わたしを表す100のこと（リスト）と、カーソルを追いかける目・スクロールで出てくる演出・背景の言葉 -->
   <script src="me100.js?v=20261225b"></script>
-  <script src="script.js?v=20261225b"></script>
+  <script src="script.js?v=20261225c"></script>
+  <!-- 04 のつながりの図 -->
+  <script src="100/graph-data.js?v=20261225c"></script>
+  <script src="100/graph.js?v=20261225e"></script>
   <!-- noteの新着記事を並べる処理 -->
   <script src="note.js?v=20261213"></script>
 </body>

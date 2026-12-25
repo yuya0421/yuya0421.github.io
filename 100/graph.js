@@ -1,4 +1,5 @@
 // graph.js : 「わたしを表す100のこと」を、Obsidian のグラフビューのような図にする
+// トップページの 04 と、100/ のページの両方で使う（id="graph" と id="graph-legend" の場所に描く）
 // データは ../me100.js（言葉）と graph-data.js（グループ・つながり）。外部のライブラリは使わない。
 //
 // しくみ（力学モデル）：
@@ -14,7 +15,8 @@
 
   const canvas = document.createElement("canvas");
   canvas.setAttribute("role", "img");
-  canvas.setAttribute("aria-label", "わたしを表す100のことを、近いもの同士を線でつないだ図。言葉の一覧はこの下にあります。");
+  // 図の説明（読み上げ用）。置くページごとに data-label で変えられる
+  canvas.setAttribute("aria-label", box.dataset.label || "わたしを表す100のことを、近いもの同士を線でつないだ図。言葉の一覧はこの下にあります。");
   box.appendChild(canvas);
   const ctx = canvas.getContext("2d");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
