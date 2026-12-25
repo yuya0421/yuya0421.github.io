@@ -105,7 +105,7 @@ movePupils(window.innerWidth / 2, window.innerHeight / 2);
 
   // 文字や画像のある場所。言葉はここを避けて、空いているところにだけ置く
   const AVOID = ".eyebrow, h2, .lead, .intro-text, .sub-head, .interests li, " +
-    ".app-shot, .app-body, .note-list li, .more";
+    ".app-shot, .app-body, .note-list li, .more, .graph, .graph-legend, .graph-hint";
   const PAD = 10;   // 本文との間に空けるすき間（px）
 
   function hits(a, b) {
