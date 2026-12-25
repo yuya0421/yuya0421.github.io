@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!-- 「わたしを表す100のこと」のページ。100個の言葉は ../me100.js のリストから並べる -->
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e2a44" />
+  <title>わたしを表す100のこと｜丁寧な生活</title>
+  <meta name="description" content="わたしを表す100の言葉を並べたページです。" />
+  <!-- SNSで共有したときのカード表示（OGP） -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="丁寧な生活" />
+  <meta property="og:title" content="わたしを表す100のこと" />
+  <meta property="og:description" content="わたしを表す100の言葉を並べたページです。" />
+  <meta property="og:url" content="https://yuya0421.github.io/100/" />
+  <meta property="og:image" content="https://yuya0421.github.io/100/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- 見た目はトップページと同じ style.css を使う -->
+  <link rel="stylesheet" href="../style.css?v=20261225f" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;500;700;800&display=swap" />
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml" />
+</head>
+
+<!-- class="dark"：このページだけ紺の背景に明るい文字（style.css の .dark） -->
+<body class="dark">
+  <header class="page-head">
+    <div class="page-head-inner">
+      <a class="back" href="../">◀ 丁寧な生活</a>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <p class="eyebrow"><span>100</span>Things</p>
+      <h1 class="page-title">わたしを表す<span class="nobr">100のこと</span></h1>
+
+      <!-- つながりの図（graph.js が描く）。近い言葉は同じ色、関係のある言葉は線でつなぐ -->
+      <div class="graph" id="graph"></div>
+      <ul class="graph-legend" id="graph-legend" aria-label="色の分け方"></ul>
+      <p class="graph-hint">言葉にマウスを乗せる（スマホはタップする）と、つながっている言葉が明るくなります。</p>
+    </section>
+
+    <!-- 100個の一覧。中身は下の script が ../me100.js から作る -->
+    <section>
+      <h2>一覧</h2>
+      <ol class="me100-list" id="me100-list"></ol>
+      <noscript><p class="lead">一覧を表示するには JavaScript を有効にしてください。</p></noscript>
+    </section>
+  </main>
+
+  <footer>
+    <p><a href="../">丁寧な生活 のトップへ</a></p>
+  </footer>
+
+  <script src="../me100.js?v=20261225b"></script>
+  <script src="graph-data.js?v=20261225c"></script>
+  <script src="graph.js?v=20261225d"></script>
+  <script>
+    // 001〜100 の番号と言葉を並べる（言葉は textContent で入れる）
+    (function () {
+      var list = document.getElementById("me100-list");
+      if (!list || typeof ME100 === "undefined") return;
+      ME100.forEach(function (word, i) {
+        var li = document.createElement("li");
+        var num = document.createElement("span");
+        num.className = "me100-num";
+        num.textContent = String(i + 1).padStart(3, "0");
+        var w = document.createElement("span");
+        w.className = "me100-word";
+        w.textContent = word;
+        li.appendChild(num);
+        li.appendChild(w);
+        list.appendChild(li);
+      });
+    })();
+  </script>
+</body>
+</html>
