@@ -22,6 +22,7 @@
   --bg-lavender: #f2eff9;
   --bg-sky: #eaf5fe;
   --line: #d9deea;          /* 罫線 */
+  --navy: #1e2a44;          /* 紺の面（100/ のページ全体とつながりの図）。文字の --ink と同じ色 */
 
   /* 文字の大きさは5段階だけ */
   --fs-title: 64px;   /* サイト名 */
@@ -175,11 +176,40 @@ a {
 
 /* ===== 本文 ===== */
 main {
+  position: relative;
   padding: 0 max(6vw, 20px);
 }
 
+/* 本文の背景にうっすら散らす「わたしを表す100のこと」（並べるのは script.js）。
+   飾りなので、クリックや文字の選択の対象にしない。本文（section）はこの上に重なる */
+.wordfield {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.wordfield span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--line);
+  opacity: 0.7;
+}
+
+.wordfield .w-alt { color: var(--brand-accent); opacity: 0.45; }
+.wordfield .w-s { font-size: var(--fs-note); }
+.wordfield .w-m { font-size: var(--fs-body); }
+.wordfield .w-l { font-size: var(--fs-lg); }
+.wordfield .w-xl { font-size: var(--fs-h2); }
+
 /* どのセクションも同じ幅・同じ左端にそろえる（文章の行は .intro-text などで短くする） */
 main > section {
+  position: relative;
   max-width: var(--wrap);
   margin: 0 auto;
   padding-top: var(--gap-section);
@@ -225,6 +255,7 @@ h2 {
 }
 
 /* 01 自己紹介 */
+
 .intro-text {
   max-width: 720px;
   margin-top: 24px;
@@ -414,6 +445,137 @@ h2 {
   padding-bottom: 2px;
 }
 
+/* ===== 100/ のページ「わたしを表す100のこと」 ===== */
+.page-head {
+  padding: 24px max(6vw, 20px) 0;
+}
+
+.page-head-inner {
+  max-width: var(--wrap);
+  margin: 0 auto;
+}
+
+.back {
+  font-size: var(--fs-note);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-sub);
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--ink);
+}
+
+.page-title {
+  font-size: var(--fs-title);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+}
+
+/* つながりの図。暗い紺の面に、点と言葉を描く（描くのは 100/graph.js） */
+.graph {
+  position: relative;
+  height: min(78vh, 680px);
+  margin-top: 40px;
+  background: var(--navy);
+  border-radius: 12px;
+  overflow: hidden;
+  touch-action: pan-y;   /* スマホでは縦のスクロールを邪魔しない */
+}
+
+.graph canvas {
+  display: block;
+}
+
+.graph-legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 20px;
+  font-size: var(--fs-note);
+  font-weight: 700;
+  color: var(--ink-sub);
+}
+
+.graph-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: default;
+}
+
+.graph-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  outline: 1px solid var(--line);
+}
+
+.graph-hint {
+  margin-top: 8px;
+  font-size: var(--fs-note);
+  color: var(--ink-sub);
+}
+
+/* 改行したときに「100のこと」が分かれないようにする */
+.nobr {
+  display: inline-block;
+}
+
+/* 100個を番号つきで並べる。枠では囲まず、番号と言葉だけ */
+.me100-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 28px 24px;
+  margin-top: 48px;
+}
+
+.me100-list li {
+  display: flex;
+  flex-direction: column;
+  padding-top: 10px;
+  border-top: 2px solid var(--bg-sky);
+}
+
+.me100-list li:nth-child(10n + 1) {
+  border-top-color: var(--brand-main);   /* 10個ごとの区切りの印 */
+}
+
+.me100-num {
+  font-size: var(--fs-note);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ink-blue);
+}
+
+.me100-word {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* ===== 紺のページ（100/）：背景と文字の色を入れ替える =====
+   <body class="dark"> のページだけ、色の変数を夜用に置き換える。
+   紺の上でも読めるように、文字は明るい色、青い文字は明るい水色にする */
+.dark {
+  --bg: var(--navy);
+  --ink: #eaf5fe;           /* 本文・見出し（紺の上で 12.7:1） */
+  --ink-sub: #aebad2;       /* 補足（紺の上で 7.4:1） */
+  --ink-blue: #8ccbfa;      /* リンクなど（紺の上で 7.7:1） */
+  --line: #3a4766;          /* 罫線 */
+  --bg-sky: #2b385a;        /* 一覧の区切り線 */
+}
+
+/* 引っぱってスクロールしたときに見える外側も紺にする */
+html:has(body.dark) {
+  background: var(--navy);
+}
+
 /* ===== フッター：本文と同じ背景に、小さな文字だけ ===== */
 footer {
   margin-top: var(--gap-section);
@@ -490,6 +652,21 @@ footer {
 
   .note-date {
     margin-top: 0;
+  }
+
+  /* スマホは空きが少ないので、背景の言葉を小さくして入る数を増やす */
+  .wordfield .w-s,
+  .wordfield .w-m { font-size: var(--fs-note); }
+  .wordfield .w-l,
+  .wordfield .w-xl { font-size: var(--fs-body); }
+
+  .graph {
+    height: min(70vh, 560px);
+  }
+
+  .me100-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
   }
 }
 
