@@ -204,6 +204,135 @@ a {
   color: var(--ink);
 }
 
+/* 家の窓に重ねた透明なボタン（room.js）。押すと家の中をのぞける。
+   カーソルを乗せたときとキーボードで選んだときだけ「のぞく」と出す */
+.peek {
+  position: absolute;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.peek::after {
+  content: "のぞく";
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--navy);
+  color: var(--bg);
+  font-size: var(--fs-note);
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.peek:hover::after,
+.peek:focus-visible::after {
+  opacity: 1;
+}
+
+.peek:focus-visible {
+  outline: 2px solid var(--brand-main);
+  outline-offset: 2px;
+}
+
+/* 家の中の部屋。ドット絵を大きく見せる */
+.room {
+  width: min(92vw, 672px);
+  max-width: none;
+  margin: auto;
+  padding: 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.room::backdrop {
+  background: rgba(30, 42, 68, 0.7);
+}
+
+.room-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.room-title {
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+
+.room-close {
+  padding: 4px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-note);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.room-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+  image-rendering: pixelated;
+}
+
+.room-caption {
+  min-height: 1.8em;
+  margin-top: 12px;
+  font-size: var(--fs-body);
+}
+
+.room-caption strong {
+  margin-right: 12px;
+  font-weight: 800;
+}
+
+.room-caption a {
+  color: var(--ink-blue);
+  font-size: var(--fs-note);
+  font-weight: 700;
+}
+
+.room-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  list-style: none;
+}
+
+.room-items button {
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg-lavender);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-note);
+  cursor: pointer;
+}
+
+.room-items button[aria-pressed="true"] {
+  border-color: var(--brand-main);
+  background: var(--bg-sky);
+  font-weight: 700;
+}
+
 /* 四角いアイコン。黒目は script.js が動かす（白目16px・黒目8px） */
 .avatar {
   display: flex;
@@ -751,7 +880,8 @@ footer {
 
   .app-shot img,
   .btn span,
-  .smoke-note {
+  .smoke-note,
+  .peek::after {
     transition: none;
   }
 }

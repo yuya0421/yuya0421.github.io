@@ -4,7 +4,8 @@
 // ・家の前の草地で、行き先を決めて歩く → 着いたら座って休む、をくり返す
 // ・犬を押すと、ぴょんと跳ねる
 // ・色は時間帯（朝・昼・夕方・夜）に合わせて、風景と同じくらいの明るさにする
-// ・動きを減らす設定の人には、家の前に座っている絵を1枚だけ描く
+// ・夜は玄関まで歩いて家に入り、外からは見えなくなる（家の中で寝ている姿は room.js）。朝になると玄関から出てくる
+// ・動きを減らす設定の人には、家の前に座っている絵を1枚だけ描く（夜は描かない）
 (function () {
   const hero = document.querySelector(".hero");
   if (!hero) return;
@@ -49,6 +50,8 @@
   const IMG_W = 400, IMG_H = 216;
   const X0 = 20, Y0 = 150, NX = 112, NY = 26;   // 描く範囲
   const AREA = { x1: 30, x2: 118, y1: 167, y2: 172 };   // 足もとが動ける範囲（家の前の草地）
+  const DOOR = { x: 68, y: 167 };   // 玄関の前
+  const isNight = () => document.documentElement.getAttribute("data-time") === "night";
 
   const canvas = document.createElement("canvas");
   canvas.width = NX;
@@ -74,7 +77,8 @@
 
   // ---- 犬の様子 ----
   const rand = (a, b) => a + Math.random() * (b - a);
-  const dog = { x: 56, y: 170, tx: 56, ty: 170, right: true, state: "sit", wait: rand(1, 3), legs: 0, hop: 0 };
+  // state：walk 歩く / sit 座って休む / home 家の中（夜）
+  const dog = { x: 56, y: 170, tx: 56, ty: 170, right: true, state: isNight() ? "home" : "sit", wait: rand(1, 3), legs: 0, hop: 0, going: false };
 
   function nextTarget() {
     // 今いる所から近すぎず遠すぎない場所を選ぶ
@@ -87,6 +91,16 @@
 
   function update(dt) {
     if (dog.hop > 0) dog.hop = Math.max(0, dog.hop - dt);
+    // 夜になったら玄関へ向かう。朝・昼・夕方になったら玄関から出てくる
+    if (isNight() && dog.state !== "home" && !dog.going) {
+      dog.going = true;
+      dog.tx = DOOR.x; dog.ty = DOOR.y; dog.state = "walk";
+    }
+    if (!isNight() && dog.state === "home") {
+      dog.x = DOOR.x; dog.y = DOOR.y; dog.state = "sit"; dog.wait = rand(0.8, 1.5);
+    }
+    if (!isNight()) dog.going = false;
+    if (dog.state === "home") return;
     if (dog.state === "sit") {
       dog.wait -= dt;
       if (dog.wait <= 0) nextTarget();
@@ -95,6 +109,7 @@
     const dx = dog.tx - dog.x, dy = dog.ty - dog.y, dist = Math.hypot(dx, dy);
     const speed = 7;   // ドット/秒。とことこ歩く
     if (dist < 0.5) {
+      if (dog.going) { dog.state = "home"; dog.going = false; return; }
       dog.state = "sit";
       dog.wait = Math.random() < 0.3 ? rand(4, 7) : rand(1.2, 3);
       return;
@@ -122,6 +137,7 @@
   }
   function draw() {
     g.clearRect(0, 0, NX, NY);
+    if (dog.state === "home" || (still && isNight())) return;
     const pal = colors();
     const rows = dog.state === "sit" && dog.hop === 0 ? SPRITES.sit : Math.floor(dog.legs / 0.16) % 2 ? SPRITES.walk2 : SPRITES.walk1;
     const ox = Math.round(dog.x) - Math.floor(SW / 2) - X0;
@@ -139,7 +155,7 @@
     if (still || e.target.closest("a, button")) return;
     const r = hero.getBoundingClientRect();
     const x = (e.clientX - r.left - left) / scale + X0, y = (e.clientY - r.top - top) / scale + Y0;
-    if (Math.abs(x - dog.x) <= SW / 2 + 1 && y >= dog.y - SH - 1 && y <= dog.y + 1) dog.hop = HOP;
+    if (dog.state !== "home" && Math.abs(x - dog.x) <= SW / 2 + 1 && y >= dog.y - SH - 1 && y <= dog.y + 1) dog.hop = HOP;
   });
 
   // 時間帯のボタンで data-time が変わったら、色を塗り直す
