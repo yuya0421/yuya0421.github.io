@@ -3,6 +3,7 @@
 // ・部屋の家具はいつも同じ。置いてある物が、時間帯（朝・昼・夕方・夜）で入れ替わる
 // ・置いてある物は「わたしを表す100のこと」（me100.js の ME100）から選んでいる
 // ・物を押すと、その言葉と、100のことの何番かが出る
+// ・置いてある物は、5秒に1回ぐらい、ぶるぶる震えて「押せる」ことを知らせる
 // ・夜はポメラニアンが家に帰ってきて、ラグの上で寝ている（外を歩く犬は dog.js）
 (function () {
   const hero = document.querySelector(".hero");
@@ -196,6 +197,10 @@
   }
 
   let time = "day", selected = null, blink = true, breath = 0;
+  let shake = 0;   // 置いてある物が震えているときの左右のずれ（ドット）
+  // 物を描くときだけ、左右にずらす
+  function shaken(fn) { g.save(); g.translate(shake, 0); fn(); g.restore(); }
+  const has = (word) => ITEMS[time].some((it) => it.word === word);
 
   function drawRoom() {
     const L = LOOK[time];
@@ -229,19 +234,19 @@
     // 壁の棚
     rect(6, 34, 42, 2, "#8a5a32");
     rect(10, 36, 2, 3, "#6a4426"); rect(42, 36, 2, 3, "#6a4426");
-    // 額縁
-    rect(FRAME.x, FRAME.y, FRAME.w, FRAME.h, "#8a5a32");
-    rect(FRAME.x + 1, FRAME.y + 1, FRAME.w - 2, FRAME.h - 2, "#c89b6d");
     // ラグ
     rect(54, 84, 40, 7, "#7a97df"); rect(52, 85, 44, 5, "#7a97df");
     rect(54, 86, 40, 1, "#d0c4e5"); rect(54, 88, 40, 1, "#d0c4e5");
-    // 安楽椅子
+    // 安楽椅子（夜は「安楽椅子探偵」として押せるので、ほかの物と一緒に震える）
+    const chair = () => {
     rect(14, 42, 24, 22, "#5f7f5a"); rect(15, 43, 22, 1, "#78986f");
     rect(12, 64, 28, 8, "#5f7f5a"); rect(12, 64, 28, 1, "#78986f");
     rect(8, 56, 6, 18, "#4d6a48"); rect(38, 56, 6, 18, "#4d6a48");
     rect(8, 56, 6, 1, "#78986f"); rect(38, 56, 6, 1, "#78986f");
     rect(10, 74, 32, 8, "#4d6a48");
     rect(12, 82, 2, 4, "#5a3a22"); rect(38, 82, 2, 4, "#5a3a22");
+    };
+    if (has("安楽椅子探偵")) shaken(chair); else chair();
     // フロアランプ（夜に灯る）
     rect(48, 30, 1, 56, "#4a4a52"); rect(45, 85, 7, 1, "#4a4a52");
     rect(44, 26, 9, 5, time === "night" ? "#ffe9a8" : "#e6d6b0"); rect(45, 25, 7, 1, time === "night" ? "#ffe9a8" : "#e6d6b0");
@@ -250,10 +255,15 @@
     rect(104, 63, 3, 21, "#6a4426"); rect(145, 63, 3, 21, "#6a4426");
 
     // 置き物
-    for (const it of ITEMS[time]) {
-      if (it.pic) picture(it.pic);
-      else if (it.art) sprite(it.art, it.x, it.y);
-    }
+    shaken(() => {
+      for (const it of ITEMS[time]) {
+        if (it.pic) {   // 額縁ごと
+          rect(FRAME.x, FRAME.y, FRAME.w, FRAME.h, "#8a5a32");
+          rect(FRAME.x + 1, FRAME.y + 1, FRAME.w - 2, FRAME.h - 2, "#c89b6d");
+          picture(it.pic);
+        } else if (it.art) sprite(it.art, it.x, it.y);
+      }
+    });
     // 寝ている犬の Zzz（ゆっくり浮かぶ）
     if (time === "night") {
       const zy = 74 - (breath % 3);
@@ -334,7 +344,7 @@
       link.textContent = "わたしを表す100のこと " + numberOf(it.word);
       caption.append(strong, link);
     } else {
-      caption.textContent = "気になる物を押してみてください";
+      caption.textContent = "";
     }
     stage.querySelectorAll(".room-spot").forEach((b) => b.setAttribute("aria-pressed", String(!!it && b.dataset.word === it.word)));
     drawRoom();
@@ -367,6 +377,15 @@
   // 部屋の外（暗いところ）を押しても閉じる
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 
+
+  // 開いている間だけ、5秒に1回ぐらい、置いてある物をぶるぶるさせる
+  const STEPS = [1, -1, 1, -1, 1, 0];
+  function wiggle() {
+    setTimeout(wiggle, 4500 + Math.random() * 1000);
+    if (!dlg.open) return;
+    STEPS.forEach((d, i) => setTimeout(() => { shake = d; drawRoom(); }, i * 70));
+  }
+  if (!still) setTimeout(wiggle, 1500);
 
   // 開いている間だけ、矢印の点滅と Zzz を動かす
   if (!still) setInterval(() => {
