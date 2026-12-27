@@ -301,15 +301,6 @@
     const s = size(it.art);
     return { x: it.x, y: it.y, w: s.w, h: s.h };
   }
-  // 押した場所にある物。重なっているときは小さい物（後ろに並んでいる物）を優先する
-  function itemAt(x, y) {
-    const hits = ITEMS[time].filter((it) => {
-      const b = boxOf(it);
-      return x >= b.x - 1 && x < b.x + b.w + 1 && y >= b.y - 1 && y < b.y + b.h + 1;
-    });
-    return hits.sort((a, b) => boxOf(a).w * boxOf(a).h - boxOf(b).w * boxOf(b).h)[0] || null;
-  }
-
   // ---- のぞき窓（dialog） ----
   const dlg = document.createElement("dialog");
   dlg.className = "room";
@@ -317,13 +308,15 @@
   dlg.innerHTML =
     '<div class="room-head"><p class="room-title" id="room-title"></p>' +
     '<button type="button" class="room-close">とじる</button></div>' +
-    '<p class="room-caption" aria-live="polite"></p>' +
-    '<ul class="room-items" aria-label="部屋にある物"></ul>';
-  dlg.insertBefore(canvas, dlg.querySelector(".room-caption"));
+    '<div class="room-stage"></div>' +
+    '<p class="room-caption" aria-live="polite"></p>';
+  // 部屋の絵の上に、物ごとに透明なボタンを重ねる。カーソルを乗せると物の名前が出る（style.css の .room-spot）
+  const stage = dlg.querySelector(".room-stage");
+  stage.appendChild(canvas);
   document.body.appendChild(dlg);
   const title = dlg.querySelector(".room-title");
   const caption = dlg.querySelector(".room-caption");
-  const list = dlg.querySelector(".room-items");
+
 
   function numberOf(word) {
     const i = typeof ME100 !== "undefined" ? ME100.indexOf(word) : -1;
@@ -343,22 +336,28 @@
     } else {
       caption.textContent = "気になる物を押してみてください";
     }
-    list.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(!!it && b.textContent === it.word)));
+    stage.querySelectorAll(".room-spot").forEach((b) => b.setAttribute("aria-pressed", String(!!it && b.dataset.word === it.word)));
     drawRoom();
   }
 
   function open() {
     time = document.documentElement.getAttribute("data-time") || "day";
     title.textContent = "家の中（" + NAMES[time] + "）";
-    list.innerHTML = "";
-    ITEMS[time].forEach((it) => {
-      const li = document.createElement("li");
+    stage.querySelectorAll(".room-spot").forEach((b) => b.remove());
+    // 大きい物から先に置く。重なっているところは、後から置いた小さい物が押せる
+    ITEMS[time].slice().sort((a, b) => boxOf(b).w * boxOf(b).h - boxOf(a).w * boxOf(a).h).forEach((it) => {
+      const r = boxOf(it);
       const b = document.createElement("button");
       b.type = "button";
-      b.textContent = it.word;
+      b.className = "room-spot";
+      b.dataset.word = it.word;
+      b.setAttribute("aria-label", it.word);
+      Object.assign(b.style, {
+        left: ((r.x - 1) / W) * 100 + "%", top: ((r.y - 1) / H) * 100 + "%",
+        width: ((r.w + 2) / W) * 100 + "%", height: ((r.h + 2) / H) * 100 + "%",
+      });
       b.addEventListener("click", () => select(it));
-      li.appendChild(b);
-      list.appendChild(li);
+      stage.appendChild(b);
     });
     select(null);
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
@@ -368,12 +367,6 @@
   // 部屋の外（暗いところ）を押しても閉じる
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 
-  function toRoom(e) {
-    const r = canvas.getBoundingClientRect();
-    return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H];
-  }
-  canvas.addEventListener("click", (e) => select(itemAt(...toRoom(e))));
-  canvas.addEventListener("mousemove", (e) => { canvas.style.cursor = itemAt(...toRoom(e)) ? "pointer" : "default"; });
 
   // 開いている間だけ、矢印の点滅と Zzz を動かす
   if (!still) setInterval(() => {

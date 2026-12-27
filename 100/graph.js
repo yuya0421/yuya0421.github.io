@@ -123,9 +123,14 @@
   const toScreen = (n) => [n.x * view.s + view.x, n.y * view.s + view.y];
 
   function resize() {
+    // 窓が閉じていて大きさが0のとき（トップページの places.js）は測らない。0÷0 で配置が壊れるのを防ぐ
+    if (!box.clientWidth || !box.clientHeight) return;
     dpr = window.devicePixelRatio || 1;
     W = box.clientWidth; H = box.clientHeight;
+    const was = aspect;
     aspect = Math.max(0.6, Math.min(2.2, W / H));
+    // 枠の形が大きく変わったら（窓を開いて初めて大きさが決まったときなど）、形を組み直す
+    if (Math.abs(aspect - was) > 0.3) wake(0.6);
     canvas.width = W * dpr; canvas.height = H * dpr;
     canvas.style.width = W + "px"; canvas.style.height = H + "px";
     fit(false);

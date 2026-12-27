@@ -2,8 +2,9 @@
    style.css : ページの見た目（色・大きさ・余白）を決めるファイル
    HTMLの class="..." と対応しています。
 
-   方針：明るいミニマル。画面いっぱいのドット絵の風景から、本文へ切れ目なくつながる。
-   箱や区切り線は使わず、余白・大きな見出し・番号のラベルでメリハリをつける。
+   方針：トップページは画面いっぱいのドット絵の風景だけ。01〜04 の中身は、風景の中の
+   看板・お店・ポスト・木を押すと、ドット絵の枠の窓で開く（places.js）。
+   中身の中は箱や区切り線を使わず、余白・大きな見出し・番号のラベルでメリハリをつける。
    色はブランドの配色だけ。影とグラデーションは使わない。
    ========================================================= */
 
@@ -78,14 +79,14 @@ a {
   min-height: clamp(520px, 82vh, 860px);
   padding: 0 max(6vw, 20px);
   /* 風景は下端を合わせて敷く。下端のディザの帯が本文の背景色につながる */
-  background: var(--bg-sky) url("img/hero-morning.png") 15% 100% / cover no-repeat;
+  background: var(--bg-sky) url("img/hero-morning.png?v=20261228") 15% 100% / cover no-repeat;
   image-rendering: pixelated;
   color: var(--ink);
 }
 
-[data-time="day"] .hero { background-image: url("img/hero-day.png"); }
-[data-time="evening"] .hero { background-image: url("img/hero-evening.png"); }
-[data-time="night"] .hero { background-image: url("img/hero-night.png"); }
+[data-time="day"] .hero { background-image: url("img/hero-day.png?v=20261228"); }
+[data-time="evening"] .hero { background-image: url("img/hero-evening.png?v=20261228"); }
+[data-time="night"] .hero { background-image: url("img/hero-night.png?v=20261228"); }
 
 /* 夕方と夜は空が暗いので、文字を明るい色にする */
 [data-time="evening"] .hero,
@@ -114,7 +115,7 @@ a {
   opacity: 1;
 }
 
-/* いちばん上の段。左に時間帯のボタン、右にナビ。狭い画面では2段に折り返す */
+/* いちばん上の段。時間帯のボタン */
 .hero-top {
   width: 100%;
   max-width: var(--wrap);
@@ -125,27 +126,6 @@ a {
   justify-content: space-between;
   gap: 12px 28px;
   padding: 24px 0;
-}
-
-/* 右上のナビ */
-.topnav {
-  display: flex;
-  margin-left: auto;
-  gap: 28px;
-  font-size: var(--fs-note);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-
-.topnav a {
-  color: inherit;
-  text-decoration: none;
-  border-bottom: 2px solid transparent;
-  padding-bottom: 2px;
-}
-
-.topnav a:hover {
-  border-bottom-color: currentColor;
 }
 
 /* サイト名とアイコン。空の上に直接置く */
@@ -249,13 +229,22 @@ a {
   max-width: none;
   margin: auto;
   padding: 16px;
-  border: 0;
-  border-radius: 12px;
   background: var(--bg);
   color: var(--ink);
 }
 
-.room::backdrop {
+/* 開く窓（家の中・01〜04）は、ドット絵の世界に合わせて、角を1段欠いた太い枠にする */
+.room,
+.panel {
+  border: 4px solid var(--ink);
+  border-radius: 0;
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px,
+    100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%,
+    4px calc(100% - 4px), 0 calc(100% - 4px));
+}
+
+.room::backdrop,
+.panel::backdrop {
   background: rgba(30, 42, 68, 0.7);
 }
 
@@ -274,7 +263,7 @@ a {
 .room-close {
   padding: 4px 12px;
   border: 2px solid var(--ink);
-  border-radius: 4px;
+  border-radius: 0;
   background: transparent;
   color: var(--ink);
   font: inherit;
@@ -308,29 +297,138 @@ a {
   font-weight: 700;
 }
 
-.room-items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-  list-style: none;
+/* 部屋の絵と、物の上に重ねた透明なボタン（room.js）。カーソルを乗せると物の名前が出る */
+.room-stage {
+  position: relative;
 }
 
-.room-items button {
-  padding: 2px 10px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--bg-lavender);
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--fs-note);
+.room-spot {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
   cursor: pointer;
 }
 
-.room-items button[aria-pressed="true"] {
-  border-color: var(--brand-main);
-  background: var(--bg-sky);
+.room-spot::after {
+  content: attr(data-word);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--navy);
+  color: var(--bg);
+  font-size: var(--fs-note);
   font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.room-spot:hover,
+.room-spot:focus-visible {
+  z-index: 1;
+}
+
+.room-spot:hover::after,
+.room-spot:focus-visible::after {
+  opacity: 1;
+}
+
+.room-spot:focus-visible {
+  outline: 2px solid var(--brand-main);
+  outline-offset: 0;
+}
+
+/* ===== 風景の中の入口（places.js）：看板・お店・ポスト・木 =====
+   物の上に透明なボタンを重ねる。名前は、家の窓の「のぞく」と同じく、カーソルを乗せたときとキーボードで選んだときだけ出す */
+.place {
+  position: absolute;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.place-tag {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--navy);
+  color: var(--bg);
+  font-size: var(--fs-note);
+  font-weight: 700;
+  line-height: 1.9;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.place:hover .place-tag,
+.place:focus-visible .place-tag {
+  opacity: 1;
+}
+
+.place:focus-visible {
+  outline: 2px solid var(--brand-main);
+  outline-offset: 2px;
+}
+
+/* 01〜04 の中身を開く窓 */
+.panel {
+  width: min(94vw, 1040px);
+  max-width: none;
+  max-height: 88vh;
+  margin: auto;
+  padding: 24px clamp(20px, 4vw, 48px) 40px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.panel-close {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  float: right;
+  padding: 4px 12px;
+  border: 2px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-note);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.panel-body:focus {
+  outline: none;
+}
+
+.panel-body > section {
+  padding-top: 8px;
+}
+
+.panel .graph {
+  height: min(60vh, 520px);
+}
+
+/* JavaScript が動くとき、トップページは画面いっぱいの風景だけにする（中身は窓で開く） */
+.js .hero {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.js main {
+  display: none;
 }
 
 /* 四角いアイコン。黒目は script.js が動かす（白目16px・黒目8px） */
@@ -372,33 +470,6 @@ main {
   position: relative;
   padding: 0 max(6vw, 20px);
 }
-
-/* 本文の背景にうっすら散らす「わたしを表す100のこと」（並べるのは script.js）。
-   飾りなので、クリックや文字の選択の対象にしない。本文（section）はこの上に重なる */
-.wordfield {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  user-select: none;
-}
-
-.wordfield span {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  white-space: nowrap;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1;
-  color: var(--line);
-  opacity: 0.7;
-}
-
-.wordfield .w-alt { color: var(--brand-accent); opacity: 0.45; }
-.wordfield .w-s { font-size: var(--fs-note); }
-.wordfield .w-m { font-size: var(--fs-body); }
-.wordfield .w-l { font-size: var(--fs-lg); }
-.wordfield .w-xl { font-size: var(--fs-h2); }
 
 /* どのセクションも同じ幅・同じ左端にそろえる（文章の行は .intro-text などで短くする） */
 main > section {
@@ -779,23 +850,6 @@ footer {
   letter-spacing: 0.08em;
 }
 
-.visitor-badge {
-  margin-top: 8px;
-}
-
-/* ===== スクロールで出てくる演出（script.js が .is-visible を付ける） =====
-   JavaScript が動かないときは <html class="js"> が付かないので、最初から全部見える */
-.js .reveal {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
-}
-
-.js .reveal.is-visible {
-  opacity: 1;
-  transform: none;
-}
-
 /* ===== スマホ ===== */
 @media (max-width: 760px) {
   :root {
@@ -811,10 +865,6 @@ footer {
 
   .hero-top {
     padding: 18px 0;
-  }
-
-  .topnav {
-    gap: 18px;
   }
 
   .app,
@@ -850,12 +900,6 @@ footer {
     margin-top: 0;
   }
 
-  /* スマホは空きが少ないので、背景の言葉を小さくして入る数を増やす */
-  .wordfield .w-s,
-  .wordfield .w-m { font-size: var(--fs-note); }
-  .wordfield .w-l,
-  .wordfield .w-xl { font-size: var(--fs-body); }
-
   .graph {
     height: min(70vh, 560px);
   }
@@ -872,16 +916,12 @@ footer {
     scroll-behavior: auto;
   }
 
-  .js .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
   .app-shot img,
   .btn span,
   .smoke-note,
-  .peek::after {
+  .peek::after,
+  .room-spot::after,
+  .place-tag {
     transition: none;
   }
 }
