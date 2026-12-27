@@ -155,3 +155,23 @@ movePupils(window.innerWidth / 2, window.innerHeight / 2);
   if ("ResizeObserver" in window) new ResizeObserver(queueLayout).observe(main);
   else window.addEventListener("resize", queueLayout);
 })();
+
+// ---- 時間帯のボタン ----
+// 押すと <html data-time="..."> を変え、ヘッダーの風景を朝・昼・夕方・夜に切り替える。
+// 最初は今の時刻の時間帯（index.html の <head> で決めたもの）が選ばれている。煙の色は smoke.js が data-time を見て合わせる
+(function () {
+  const box = document.querySelector(".timeswitch");
+  if (!box) return;
+  const buttons = box.querySelectorAll("button");
+  function select(t) {
+    document.documentElement.setAttribute("data-time", t);
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.t === t)));
+  }
+  buttons.forEach((b) => b.addEventListener("click", () => select(b.dataset.t)));
+  select(document.documentElement.getAttribute("data-time") || "morning");
+  box.hidden = false;
+  // 切り替えた瞬間に絵が出ないことがないよう、ほかの時間帯の風景も先に読み込んでおく
+  window.addEventListener("load", () => {
+    buttons.forEach((b) => { new Image().src = "img/hero-" + b.dataset.t + ".png"; });
+  });
+})();

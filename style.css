@@ -93,15 +93,45 @@ a {
   color: var(--bg);
 }
 
-/* 右上のナビ */
-.topnav {
+/* 煙突の煙を押したときに出る説明（smoke.js） */
+.smoke-note {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, calc(-100% - 12px));
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: var(--navy);
+  color: var(--bg);
+  font-size: var(--fs-note);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.smoke-note.is-shown {
+  opacity: 1;
+}
+
+/* いちばん上の段。左に時間帯のボタン、右にナビ。狭い画面では2段に折り返す */
+.hero-top {
   width: 100%;
   max-width: var(--wrap);
   margin: 0 auto;
   display: flex;
-  justify-content: flex-end;
-  gap: 28px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 28px;
   padding: 24px 0;
+}
+
+/* 右上のナビ */
+.topnav {
+  display: flex;
+  margin-left: auto;
+  gap: 28px;
   font-size: var(--fs-note);
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -138,6 +168,40 @@ a {
   font-size: var(--fs-lg);
   font-weight: 500;
   letter-spacing: 0.08em;
+}
+
+/* 時間帯を切り替えるボタン。文字の色はヘッダーに合わせ（夕方と夜は明るい色）、選んでいるものだけ白地にする */
+.timeswitch {
+  display: flex;
+  gap: 6px;
+}
+
+.timeswitch[hidden] {
+  display: none;
+}
+
+.timeswitch button {
+  min-width: 44px;
+  padding: 4px 10px;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-note);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.timeswitch button:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.timeswitch button[aria-pressed="true"] {
+  border-color: var(--bg);
+  background: var(--bg);
+  color: var(--ink);
 }
 
 /* 四角いアイコン。黒目は script.js が動かす（白目16px・黒目8px） */
@@ -616,9 +680,12 @@ footer {
     min-height: clamp(440px, 64vh, 640px);
   }
 
+  .hero-top {
+    padding: 18px 0;
+  }
+
   .topnav {
     gap: 18px;
-    padding: 18px 0;
   }
 
   .app,
@@ -683,7 +750,8 @@ footer {
   }
 
   .app-shot img,
-  .btn span {
+  .btn span,
+  .smoke-note {
     transition: none;
   }
 }

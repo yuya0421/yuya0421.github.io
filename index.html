@@ -24,7 +24,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <!-- 見た目（デザイン）を別ファイル style.css から読み込みます。
        ?v= の日付は style.css を変えるたびに更新する（ブラウザに古いCSSが残るのを防ぐため） -->
-  <link rel="stylesheet" href="style.css?v=20261225f" />
+  <link rel="stylesheet" href="style.css?v=20261227c" />
   <!-- 文字は M PLUS 1p（Google Fonts）に統一。太さは 400 / 500 / 700 / 800 を使う -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -49,13 +49,24 @@
   <!-- ページ上部のヘッダー。背景は画面いっぱいのドット絵の風景（img/hero-*.png。時間帯で切り替わる）。
        風景の下端はドットで本文の背景色に溶けていくので、本文と切れ目なくつながる -->
   <header class="hero">
-    <!-- 右上の小さなナビ。ページ内の各セクションへ移動する -->
-    <nav class="topnav" aria-label="ページ内リンク">
-      <a href="#about">はじめまして</a>
-      <a href="#works">作ったもの</a>
-      <a href="#note">note</a>
-      <a href="#me100">100のこと</a>
-    </nav>
+    <!-- いちばん上の段。左に時間帯のボタン、右にページ内のナビ -->
+    <div class="hero-top">
+      <!-- 時間帯を切り替えるボタン。押すと風景が朝・昼・夕方・夜に変わる（script.js）。
+           JavaScript が動かないときは押しても何も起きないので、隠しておく -->
+      <div class="timeswitch" role="group" aria-label="風景の時間帯" hidden>
+        <button type="button" data-t="morning">朝</button>
+        <button type="button" data-t="day">昼</button>
+        <button type="button" data-t="evening">夕方</button>
+        <button type="button" data-t="night">夜</button>
+      </div>
+      <!-- 右上の小さなナビ。ページ内の各セクションへ移動する -->
+      <nav class="topnav" aria-label="ページ内リンク">
+        <a href="#about">はじめまして</a>
+        <a href="#works">作ったもの</a>
+        <a href="#note">note</a>
+        <a href="#me100">100のこと</a>
+      </nav>
+    </div>
 
     <div class="hero-inner">
       <!-- ↓ 四角いアイコン。マウスを動かすと中の黒目がカーソルを追いかけます -->
@@ -194,7 +205,9 @@
 
   <!-- わたしを表す100のこと（リスト）と、カーソルを追いかける目・スクロールで出てくる演出・背景の言葉 -->
   <script src="me100.js?v=20261225b"></script>
-  <script src="script.js?v=20261225c"></script>
+  <script src="script.js?v=20261227"></script>
+  <script src="smoke.js?v=20261227c"></script>
+  <script src="dog.js?v=20261227"></script>
   <!-- 04 のつながりの図 -->
   <script src="100/graph-data.js?v=20261225c"></script>
   <script src="100/graph.js?v=20261225e"></script>
