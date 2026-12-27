@@ -58,6 +58,6 @@ movePupils(window.innerWidth / 2, window.innerHeight / 2);
   box.hidden = false;
   // 切り替えた瞬間に絵が出ないことがないよう、ほかの時間帯の風景も先に読み込んでおく
   window.addEventListener("load", () => {
-    buttons.forEach((b) => { new Image().src = "img/hero-" + b.dataset.t + ".png?v=20261228"; });
+    buttons.forEach((b) => { new Image().src = "img/hero-" + b.dataset.t + ".png?v=20261228b"; });
   });
 })();

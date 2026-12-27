@@ -79,14 +79,14 @@ a {
   min-height: clamp(520px, 82vh, 860px);
   padding: 0 max(6vw, 20px);
   /* 風景は下端を合わせて敷く。下端のディザの帯が本文の背景色につながる */
-  background: var(--bg-sky) url("img/hero-morning.png?v=20261228") 15% 100% / cover no-repeat;
+  background: var(--bg-sky) url("img/hero-morning.png?v=20261228b") 15% 100% / cover no-repeat;
   image-rendering: pixelated;
   color: var(--ink);
 }
 
-[data-time="day"] .hero { background-image: url("img/hero-day.png?v=20261228"); }
-[data-time="evening"] .hero { background-image: url("img/hero-evening.png?v=20261228"); }
-[data-time="night"] .hero { background-image: url("img/hero-night.png?v=20261228"); }
+[data-time="day"] .hero { background-image: url("img/hero-day.png?v=20261228b"); }
+[data-time="evening"] .hero { background-image: url("img/hero-evening.png?v=20261228b"); }
+[data-time="night"] .hero { background-image: url("img/hero-night.png?v=20261228b"); }
 
 /* 夕方と夜は空が暗いので、文字を明るい色にする */
 [data-time="evening"] .hero,

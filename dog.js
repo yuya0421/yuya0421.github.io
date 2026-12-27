@@ -1,6 +1,6 @@
 // dog.js : ヘッダーの家のまわりを、ポメラニアンがうろうろする
 //
-// ・風景の絵（横400×縦216ドット）の1ドットを、犬の絵の1ドットにそろえて描く
+// ・風景の絵は 800×432 の細かいドット。位置は元の 400×216 のドット（シーン単位）で考え、犬の絵は細かいドットで描く
 // ・家の前の草地で、行き先を決めて歩く → 着いたら座って休む、をくり返す
 // ・犬を押すと、ぴょんと跳ねる
 // ・色は時間帯（朝・昼・夕方・夜）に合わせて、風景と同じくらいの明るさにする
@@ -11,42 +11,63 @@
   if (!hero) return;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // ---- 犬の絵（右向き）。O 毛 / L 明るい毛 / D 影 / W 胸の白い毛 / K 目と鼻 ----
+  // ---- 犬の絵（右向き）。O 毛 / L 明るい毛 / D 影 / W 胸の白い毛 / K 目と鼻 / P 舌。1文字が細かいドット1つ ----
   const SPRITES = {
     walk1: [
-      "......D.D.",
-      ".LLL..OOOO",
-      "LLOLLOOOKO",
-      ".LOOOOOWWK",
-      ".OOOOOOWW.",
-      ".OOOOOOOO.",
-      "..D.D.D.D.",
+      "..............D..D..",
+      ".............DOD.DOD",
+      "..LLL........OOOOOOO",
+      ".LLOLL......OOOOOKOO",
+      "LLOOOLL....OOOOOOOOK",
+      ".LOOOOLOOOOOOOWWOOO.",
+      "..LOOOOOOOOOOWWWWP..",
+      "..OOOOOOOOOOOWWWW...",
+      ".DOOOOOOOOOOOOWWO...",
+      ".DOOOOOOOOOOOOOOO...",
+      "..DOOOOOOOOOOOOOD...",
+      "...DDDDDDDDDDDDD....",
+      "...OO.OO....OO.OO...",
+      "...DD.DD....DD.DD...",
     ],
     walk2: [
-      "......D.D.",
-      ".LLL..OOOO",
-      "LLOLLOOOKO",
-      ".LOOOOOWWK",
-      ".OOOOOOWW.",
-      ".OOOOOOOO.",
-      ".D.D...DD.",
+      "..............D..D..",
+      ".............DOD.DOD",
+      "..LLL........OOOOOOO",
+      ".LLOLL......OOOOOKOO",
+      "LLOOOLL....OOOOOOOOK",
+      ".LOOOOLOOOOOOOWWOOO.",
+      "..LOOOOOOOOOOWWWWP..",
+      "..OOOOOOOOOOOWWWW...",
+      ".DOOOOOOOOOOOOWWO...",
+      ".DOOOOOOOOOOOOOOO...",
+      "..DOOOOOOOOOOOOOD...",
+      "...DDDDDDDDDDDDD....",
+      "..OO...OO..OO...OO..",
+      "..DD...DD..DD...DD..",
     ],
     sit: [
-      ".....D.D..",
-      "....DOOOO.",
-      ".LL.OOOKO.",
-      "LLOLOOWWK.",
-      ".LOOOOWW..",
-      ".OOOOOOO..",
-      "..DD..DD..",
+      "..............D..D..",
+      ".............DOD.DOD",
+      "..LLL........OOOOOOO",
+      ".LLOLL......OOOOOKOO",
+      "LLOOOLL.....OOOOOOOK",
+      ".LOOOOL....OOOOWWOO.",
+      "..LOOOOOOOOOOOWWWWP.",
+      "..OOOOOOOOOOOOWWWW..",
+      ".DOOOOOOOOOOOOWWW...",
+      ".DOOOOOOOOOOOOOWO...",
+      ".DOOOOOOOOOOOOOOO...",
+      "..DOOOOOOOOOOOOOO...",
+      "..DDOOO.....OO.OO...",
+      "...DDDD.....DD.DD...",
     ],
   };
-  const SW = 10, SH = 7;
-  const BASE = { O: [232, 146, 58], L: [248, 196, 120], D: [186, 104, 36], W: [252, 234, 196], K: [40, 28, 22] };
+  const SW = 20, SH = 14;   // 細かいドットの数（シーン単位では 10×7）
+  const BASE = { O: [232, 146, 58], L: [248, 196, 120], D: [186, 104, 36], W: [252, 234, 196], K: [40, 28, 22], P: [232, 106, 122] };
   // 昼を1としたときの、風景の明るさ（家の壁の色から求めた。R, G, B）
   const TINT = { morning: [0.98, 0.97, 0.93], day: [1, 1, 1], evening: [0.94, 0.87, 0.81], night: [0.44, 0.43, 0.6] };
 
-  // ---- 風景の中の位置（img/hero-*.png のドット座標） ----
+  // ---- 風景の中の位置（シーン単位。img/hero-*.png の細かいドット2つが1） ----
   const IMG_W = 400, IMG_H = 216;
   const X0 = 20, Y0 = 150, NX = 112, NY = 26;   // 描く範囲
   const AREA = { x1: 30, x2: 118, y1: 167, y2: 172 };   // 足もとが動ける範囲（家の前の草地）
@@ -54,8 +75,8 @@
   const isNight = () => document.documentElement.getAttribute("data-time") === "night";
 
   const canvas = document.createElement("canvas");
-  canvas.width = NX;
-  canvas.height = NY;
+  canvas.width = NX * 2;
+  canvas.height = NY * 2;
   canvas.setAttribute("aria-hidden", "true");
   canvas.style.cssText = "position:absolute;z-index:-1;pointer-events:none;image-rendering:pixelated";
   hero.style.isolation = "isolate";   // z-index:-1 を「背景の上・文字の下」に収める
@@ -125,7 +146,7 @@
   const HOP = 0.45;
   function hopHeight() {
     const t = 1 - dog.hop / HOP;   // 0 → 1
-    return dog.hop > 0 ? Math.round(4 * t * (1 - t) * 3) : 0;   // いちばん高いところで3ドット
+    return dog.hop > 0 ? Math.round(4 * t * (1 - t) * 6) : 0;   // いちばん高いところで細かいドット6つ（シーン単位で3）
   }
 
   // ---- 描く ----
@@ -136,12 +157,12 @@
     return out;
   }
   function draw() {
-    g.clearRect(0, 0, NX, NY);
+    g.clearRect(0, 0, NX * 2, NY * 2);
     if (dog.state === "home" || (still && isNight())) return;
     const pal = colors();
     const rows = dog.state === "sit" && dog.hop === 0 ? SPRITES.sit : Math.floor(dog.legs / 0.16) % 2 ? SPRITES.walk2 : SPRITES.walk1;
-    const ox = Math.round(dog.x) - Math.floor(SW / 2) - X0;
-    const oy = Math.round(dog.y) - SH + 1 - Y0 - hopHeight();
+    const ox = Math.round(dog.x * 2) - SW / 2 - X0 * 2;   // 細かいドットの座標
+    const oy = Math.round(dog.y * 2) + 2 - SH - Y0 * 2 - hopHeight();
     for (let j = 0; j < SH; j++) for (let i = 0; i < SW; i++) {
       const c = rows[j][dog.right ? i : SW - 1 - i];
       if (c === ".") continue;
@@ -155,7 +176,7 @@
     if (still || e.target.closest("a, button")) return;
     const r = hero.getBoundingClientRect();
     const x = (e.clientX - r.left - left) / scale + X0, y = (e.clientY - r.top - top) / scale + Y0;
-    if (dog.state !== "home" && Math.abs(x - dog.x) <= SW / 2 + 1 && y >= dog.y - SH - 1 && y <= dog.y + 1) dog.hop = HOP;
+    if (dog.state !== "home" && Math.abs(x - dog.x) <= SW / 4 + 1 && y >= dog.y - SH / 2 - 1 && y <= dog.y + 1) dog.hop = HOP;
   });
 
   // 時間帯のボタンで data-time が変わったら、色を塗り直す

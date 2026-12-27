@@ -5,7 +5,8 @@
 //
 // 計算の1マス = 風景（400×216ドット）の1ドット。単位はドットと秒。
 // 1コマの順番：外力（浮力・風・渦の補強）→ 圧力で発散を消す → 速度の移流 → 煙の移流
-// 粘性項は入れていない。動きを減らす設定の人には動かさず、絵に描いてある煙のままにする。
+// 粘性項は入れていない。動きを減らす設定の人には煙を出さない。
+// 描くときは、計算の1マスを細かいドット 2×2 に分け、濃さを補間して描く（風景の絵の細かさにそろえる）。
 (function () {
   const hero = document.querySelector(".hero");
   if (!hero || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -24,16 +25,14 @@
   };
   const option = (window.HeroSmoke = window.HeroSmoke || { method: "maccormack" }); // "semi" で1次精度の移流
 
-  // ---- 風景の中の位置（img/hero-*.png のドット座標） ----
+  // ---- 風景の中の位置（シーン単位。img/hero-*.png の細かいドット2つが1） ----
   const IMG_W = 400, IMG_H = 216;
   const X0 = 6, Y0 = 73, NX = 136, NY = 64;     // 計算する範囲。下端が煙突の口（y = 137）
   const MOUTH = [66 - X0, 69 - X0];             // 煙突の口の左端と右端
-  // 絵に描いてある煙のドット [x, y, 幅]。二重に見えないように、12ドット左の空で隠す
-  const PAINTED = [[70, 118, 1], [71, 122, 2], [69, 125, 1], [67, 128, 2], [69, 131, 1], [68, 134, 2]];
 
   const canvas = document.createElement("canvas");
-  canvas.width = NX;
-  canvas.height = NY;
+  canvas.width = NX * 2;
+  canvas.height = NY * 2;
   canvas.setAttribute("aria-hidden", "true");
   canvas.style.cssText = "position:absolute;z-index:-1;pointer-events:none;image-rendering:pixelated";
   hero.style.isolation = "isolate";             // z-index:-1 を「背景の上・文字の下」に収める
@@ -236,30 +235,18 @@
   });
 
   // ---- 描く：濃さを段階に分け、薄いところは市松のディザにする ----
-  let time4 = "", back = null;
-  function backdrop() {
-    const t = document.documentElement.getAttribute("data-time") || "morning";
-    if (t === time4) return;
-    time4 = t;
-    const url = /url\("?(.+?)"?\)/.exec(getComputedStyle(hero).backgroundImage);
-    back = null;
-    if (!url) return;
-    const img = new Image();
-    img.onload = () => { if (time4 === t) back = img; };
-    img.src = url[1];
-  }
   function draw() {
-    backdrop();
-    g.clearRect(0, 0, NX, NY);
-    if (back) PAINTED.forEach(([x, y, w]) => g.drawImage(back, x - 12, y, w, 1, x - X0, y - Y0, w, 1));
+    const time4 = document.documentElement.getAttribute("data-time") || "morning";
+    g.clearRect(0, 0, NX * 2, NY * 2);
     const [shade, light] = COLORS[time4] || COLORS.morning;
-    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
-      const k = j * NX + i, d = s[k];
-      if (d < 0.07 || (d < 0.15 && (i + j) % 2)) continue;
+    for (let J = 0; J < NY * 2; J++) for (let I = 0; I < NX * 2; I++) {
+      const x = (I + 0.5) / 2 - 0.5, y = (J + 0.5) / 2 - 0.5;
+      const d = pick(s, NX, NY, x, y);
+      if (d < 0.07 || (d < 0.15 && (I + J) % 2)) continue;
       // 左上から光が当たる。左上が薄ければ明るい縁、濃ければ影
-      const lit = d - (i > 1 && j > 1 ? s[k - 2 * NX - 2] : 0);
-      g.fillStyle = d > 0.2 && (lit > -0.04 || (lit > -0.12 && (i + j) % 2)) ? light : shade;
-      g.fillRect(i, j, 1, 1);
+      const lit = d - (x > 1.5 && y > 1.5 ? pick(s, NX, NY, x - 1.5, y - 1.5) : 0);
+      g.fillStyle = d > 0.2 && (lit > -0.04 || (lit > -0.12 && (I + J) % 2)) ? light : shade;
+      g.fillRect(I, J, 1, 1);
     }
   }
 
