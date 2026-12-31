@@ -5,6 +5,7 @@
 // ・物を押すと、その言葉と、100のことの何番かが出る
 // ・置いてある物は、数秒に1回、どれか1つの角で小さな星が「きらっ」と光り、「押せる」ことを知らせる
 // ・夜はポメラニアンが家に帰ってきて、ラグの上で寝ている（外を歩く犬は dog.js）
+// ・夜は壁にカレンダーが掛かっていて、押すと自分だけの日記（合言葉で入る別のサイト）を開く
 (function () {
   const hero = document.querySelector(".hero");
   if (!hero) return;
@@ -103,11 +104,31 @@
       pal: { b: "#e6d6a8", B: "#b89a5a", s: "#c8a860" },
       rows: ["BBBBBBB", "bbsbsbb", "bbbbbbb"],
     },
+    calendar: { // カレンダー（夜だけ。押すと日記を開く）
+      pal: { k: "#4a4a52", r: "#d0453c", w: "#f6f3ea", g: "#8a8f9c", s: "#c8c0b0" },
+      rows: [
+        "..k.......k..",
+        "rrkrrrrrrrkrr",
+        "rrrrrrrrrrrrr",
+        "wwwwwwwwwwwww",
+        "wgwgwgwgwgwgw",
+        "wwwwwwwwwwwww",
+        "wgwgwgwgwgwgw",
+        "wwwwwwwwwwwww",
+        "wgwgwrwgwgwgw",
+        "wwwwwwwwwwwww",
+        "wgwgwgwgwgwgw",
+        "wwwwwwwwwwwww",
+        "sssssssssssss",
+      ],
+    },
     sleeper: { // 寝ているポメラニアン
       pal: { O: "#e8923a", L: "#f8c478", D: "#ba6824", W: "#fceac4", K: "#28201a" },
       rows: ["...LLLL.....", "..LLOOLL.D.D", ".LOOOOOLDOOO", ".OOOOOOOOKKO", ".OOOOOOOWWWO", "..DDDDDDDDD."],
     },
   };
+
+  const DIARY_URL = "https://diary.diary-worker.workers.dev/";   // 自分だけの日記（別のリポジトリ diary-worker）
 
   // ---- 時間帯ごとの置き物。word は ME100 の言葉、slot は置き場所 ----
   const ITEMS = {
@@ -140,6 +161,7 @@
       { word: "砂の女", art: "novel", x: 22, y: 61 },
       { word: "安楽椅子探偵", box: { x: 8, y: 42, w: 36, h: 44 } },
       { word: "ポメラニアン", art: "sleeper", x: 67, y: 80 },
+      { word: "日記", art: "calendar", x: 142, y: 14, link: DIARY_URL },
     ],
   };
   const FRAME = { x: 112, y: 12, w: 26, h: 20 };   // 壁の絵の額縁
@@ -354,7 +376,7 @@
     } else {
       caption.textContent = "";
     }
-    stage.querySelectorAll(".room-spot").forEach((b) => b.setAttribute("aria-pressed", String(!!it && b.dataset.word === it.word)));
+    stage.querySelectorAll("button.room-spot").forEach((b) => b.setAttribute("aria-pressed", String(!!it && b.dataset.word === it.word)));
     drawRoom();
   }
 
@@ -365,8 +387,9 @@
     // 大きい物から先に置く。重なっているところは、後から置いた小さい物が押せる
     ITEMS[time].slice().sort((a, b) => boxOf(b).w * boxOf(b).h - boxOf(a).w * boxOf(a).h).forEach((it) => {
       const r = boxOf(it);
-      const b = document.createElement("button");
-      b.type = "button";
+      // 日記のカレンダーは、ほかのページへ移るのでリンクにする。ほかの物は、名前を出すボタン
+      const b = document.createElement(it.link ? "a" : "button");
+      if (it.link) b.href = it.link; else b.type = "button";
       b.className = "room-spot";
       b.dataset.word = it.word;
       b.setAttribute("aria-label", it.word);
@@ -374,7 +397,7 @@
         left: ((r.x - 1) / W) * 100 + "%", top: ((r.y - 1) / H) * 100 + "%",
         width: ((r.w + 2) / W) * 100 + "%", height: ((r.h + 2) / H) * 100 + "%",
       });
-      b.addEventListener("click", () => select(it));
+      if (!it.link) b.addEventListener("click", () => select(it));
       stage.appendChild(b);
     });
     select(null);
